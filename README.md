@@ -50,9 +50,9 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 461.6 MB, arm64: 847.1 MB` |
-| Last verified build (UTC) | `2026-11-28` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:0ebd9335450158186f4a8b9e5d857f98622cf5c3e12c7dc6c665e4cdf64e718b` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:0ebd9335450158186f4a8b9e5d857f98622cf5c3e12c7dc6c665e4cdf64e718b` |
+| Last verified build (UTC) | `2026-11-29` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:c5b2a782d43c336c747ae9043a24e58a13df7da181fcb94631ce17060e8d44c2` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:c5b2a782d43c336c747ae9043a24e58a13df7da181fcb94631ce17060e8d44c2` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (76 upstream-unfixed) |
 
