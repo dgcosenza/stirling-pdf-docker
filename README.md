@@ -50,11 +50,11 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 461.6 MB, arm64: 847.1 MB` |
-| Last verified build (UTC) | `2026-11-29` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:c5b2a782d43c336c747ae9043a24e58a13df7da181fcb94631ce17060e8d44c2` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:c5b2a782d43c336c747ae9043a24e58a13df7da181fcb94631ce17060e8d44c2` |
+| Last verified build (UTC) | `2026-11-30` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:614c569e16a073dea119b4abaf87a45a9e8c0b4e6a3fb96e716854dcb019f5af` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:614c569e16a073dea119b4abaf87a45a9e8c0b4e6a3fb96e716854dcb019f5af` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
-| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (76 upstream-unfixed) |
+| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (75 upstream-unfixed) |
 
 **Recent upstream changes:**
 - **Stirling-PDF:** `3.5.0` -> `3.5.0`
