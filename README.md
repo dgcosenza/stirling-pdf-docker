@@ -23,7 +23,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/dgcosenza/stirling-pdf-docker?logo=github)](https://github.com/dgcosenza/stirling-pdf-docker/commits/main)
 [![Docker Pulls](https://img.shields.io/docker/pulls/dgcosenza/stirling-pdf?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/stirling-pdf)
 [![Docker Image Size](https://img.shields.io/docker/image-size/dgcosenza/stirling-pdf/latest?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/stirling-pdf)
-[![Registries: Docker Hub + GHCR](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/stirling-pdf-docker/pkgs/container/stirling-pdf)
+[![Registries: Docker Hub + GHCR + GitLab](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR%20%2B%20GitLab-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/stirling-pdf-docker/pkgs/container/stirling-pdf)
 [![Packaging License: MIT](https://img.shields.io/badge/packaging-MIT-blue?logo=opensourceinitiative&logoColor=white)](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/LICENSE)
 [![Upstream License](https://img.shields.io/badge/upstream-MIT-green?logo=opensourceinitiative&logoColor=white)](https://github.com/Stirling-Tools/Stirling-PDF/blob/main/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/stirling-pdf-docker?logo=github)](https://github.com/dgcosenza/stirling-pdf-docker/issues)
@@ -33,6 +33,7 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 
 - **Docker Hub:** [`dgcosenza/stirling-pdf`](https://hub.docker.com/r/dgcosenza/stirling-pdf)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/stirling-pdf`](https://github.com/dgcosenza/stirling-pdf-docker/pkgs/container/stirling-pdf) (identical signed multi-arch digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/stirling-pdf`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
 - **Source Repository:** [`dgcosenza/stirling-pdf-docker`](https://github.com/dgcosenza/stirling-pdf-docker)
 - **Upstream Application:** [`Stirling-Tools/Stirling-PDF`](https://github.com/Stirling-Tools/Stirling-PDF) (`MIT` core)
 
@@ -53,6 +54,7 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Last verified build (UTC) | `2026-11-30` |
 | Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:614c569e16a073dea119b4abaf87a45a9e8c0b4e6a3fb96e716854dcb019f5af` |
 | GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:614c569e16a073dea119b4abaf87a45a9e8c0b4e6a3fb96e716854dcb019f5af` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:614c569e16a073dea119b4abaf87a45a9e8c0b4e6a3fb96e716854dcb019f5af` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (75 upstream-unfixed) |
 
