@@ -33,7 +33,7 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 
 - **Docker Hub:** [`dgcosenza/stirling-pdf`](https://hub.docker.com/r/dgcosenza/stirling-pdf)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/stirling-pdf`](https://github.com/dgcosenza/stirling-pdf-docker/pkgs/container/stirling-pdf) (identical signed multi-arch digest)
-- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/stirling-pdf`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/stirling-pdf`](https://gitlab.com/dgcosenza/containers/container_registry/13089917) (identical signed digest)
 - **Source Repository:** [`dgcosenza/stirling-pdf-docker`](https://github.com/dgcosenza/stirling-pdf-docker)
 - **Upstream Application:** [`Stirling-Tools/Stirling-PDF`](https://github.com/Stirling-Tools/Stirling-PDF) (`MIT` core)
 
@@ -70,7 +70,7 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 
 ## Supported Tags & Tag Policy
 
-Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/stirling-pdf`) and **GHCR** (`ghcr.io/dgcosenza/stirling-pdf`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/stirling-pdf-docker/releases):
+Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/stirling-pdf`), **GHCR** (`ghcr.io/dgcosenza/stirling-pdf`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/stirling-pdf`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/stirling-pdf-docker/releases):
 
 | Tag | Policy | Description |
 | --- | --- | --- |
@@ -85,6 +85,8 @@ Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/sti
 image: dgcosenza/stirling-pdf:latest@sha256:<digest>
 # or via GitHub Container Registry (identical digest):
 image: ghcr.io/dgcosenza/stirling-pdf:latest@sha256:<digest>
+# or via GitLab Container Registry (identical digest):
+image: registry.gitlab.com/dgcosenza/containers/stirling-pdf:latest@sha256:<digest>
 ```
 
 ---
@@ -208,7 +210,7 @@ curl -fsS --max-time 10 http://127.0.0.1:8080/api/v1/info/status
 
 ## Supply-Chain Verification
 
-Every published digest (multi-arch index and per-architecture manifests) on both Docker Hub and GHCR is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
+Every published digest (multi-arch index and per-architecture manifests) across Docker Hub, GHCR, and GitLab Container Registry is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
 
 ### Verify image signature with Cosign
 
@@ -223,6 +225,12 @@ cosign verify \
   --certificate-identity-regexp="^https://github\.com/dgcosenza/stirling-pdf-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   dgcosenza/stirling-pdf:latest
+
+# Or against GitLab Container Registry (identical digest):
+cosign verify \
+  --certificate-identity-regexp="^https://github\.com/dgcosenza/stirling-pdf-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
+  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+  registry.gitlab.com/dgcosenza/containers/stirling-pdf:latest
 ```
 
 ### Verify SPDX / CycloneDX SBOM attestations
@@ -270,7 +278,7 @@ docker buildx build --platform linux/amd64 --load \
 1. **Preflight & upstream check:** Runs public-content checks, **Hadolint**, and **Gitleaks**; queries the authenticated GitHub API (`Stirling-Tools/Stirling-PDF`) for the latest official release and resolves digest-pinned Debian 13 and Gradle base images, emitting `upstream-changes.md`.
 2. **Multi-arch no-cache rebuild:** Compiles the MIT open-source core edition (`STIRLING_FLAVOR=core`, proprietary trees purged) natively on `linux/amd64` and `linux/arm64` runners with `--no-cache` on schedule and `apt-get upgrade` on `debian:trixie-slim` + Adoptium Temurin 25 JRE.
 3. **Smoke, Dive & vulnerability gates:** Runs [`tests/smoke.sh`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/tests/smoke.sh) natively on both architectures, enforces the **Dive** efficiency gate (`>= 95%`, `<= 5%` wasted), generates **Syft** SPDX + CycloneDX SBOMs per arch, and gates publication on **0 fixable findings of any severity** in both **Trivy** and **Grype** (scanning the SPDX SBOM).
-4. **Dual-registry publish & supply-chain signing:** Assembles the multi-arch OCI manifest index on **GHCR** (`ghcr.io/dgcosenza/stirling-pdf`) and mirrors the identical digest to **Docker Hub** (`dgcosenza/stirling-pdf`) with tags `latest`, `<version>`, `<version>-<YYYYMMDD>`, and `sha-<short>`; signs every digest and attaches SPDX/CycloneDX SBOM attestations via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance; and publishes a signed **GitHub Release** with checksums and SBOMs.
+4. **Multi-registry publish & supply-chain signing:** Assembles the multi-arch OCI manifest index on **GHCR** (`ghcr.io/dgcosenza/stirling-pdf`) and mirrors the identical digest to **Docker Hub** (`dgcosenza/stirling-pdf`) and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/stirling-pdf`) with tags `latest`, `<version>`, `<version>-<YYYYMMDD>`, and `sha-<short>`; signs every digest and attaches SPDX/CycloneDX SBOM attestations via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance; and publishes a signed **GitHub Release** with checksums and SBOMs.
 5. **Automated documentation sync:** Commits updated `versions.json`, the README `Current Versions` block, and a dated `CHANGELOG.md` entry via `github-actions[bot]` (`[skip ci]`, validated by `public-check.sh`), then syncs the Docker Hub overview and short description.
 6. **Failure alerting:** Opens or updates a single GitHub issue labeled `ci-failure` on any `main` or scheduled failure, and auto-closes it on the next green run.
 
