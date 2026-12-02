@@ -25,8 +25,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - Stirling Office Convert has now replaced Libreoffice in our docker containers!
   - Along with speed increases and better quality conversions it also means our docker going forward in 3.5.1 will be half the size!  Thank you to everyone who sent us example files...
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (80 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:6d0222809c1e530fa7fa71e1cf1a42f8b2a1935826b5337c5334bd85f227d092` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:36826d65326ae3e78b6eac476db8456e8151a3d04d5c5ad04d6b6984cb64a277` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.5.0] — 2026-11-30

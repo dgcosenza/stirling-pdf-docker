@@ -26,9 +26,9 @@
   "base_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
   "debian_version": "13.8",
   "build_date": "2026-12-01",
-  "built_at_utc": "2026-12-01T20:54:46Z",
-  "image_digest": "dgcosenza/stirling-pdf@sha256:6d0222809c1e530fa7fa71e1cf1a42f8b2a1935826b5337c5334bd85f227d092",
-  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:6d0222809c1e530fa7fa71e1cf1a42f8b2a1935826b5337c5334bd85f227d092",
+  "built_at_utc": "2026-12-01T23:55:58Z",
+  "image_digest": "dgcosenza/stirling-pdf@sha256:36826d65326ae3e78b6eac476db8456e8151a3d04d5c5ad04d6b6984cb64a277",
+  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:36826d65326ae3e78b6eac476db8456e8151a3d04d5c5ad04d6b6984cb64a277",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",
