@@ -131,31 +131,13 @@ RUN set -eux; \
     chmod 0755 /app/scripts/*.sh
 
 # ---- Stage 2: Minimal hardened Debian 13 (trixie-slim) + Temurin 25 JRE runtime ----
-FROM ${DEBIAN_BASE} AS runtime
+FROM ${DEBIAN_BASE} AS runtime-root
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ARG STIRLING_VERSION
 ARG ADOPTIUM_GPG_FPR
-ARG IMAGE_CREATED
-ARG IMAGE_REVISION
-ARG IMAGE_SOURCE
 ARG DEBIAN_FRONTEND=noninteractive
-
-LABEL org.opencontainers.image.title="Stirling-PDF (Open-Source Core) on Debian 13 (trixie)" \
-      org.opencontainers.image.description="Hardened open-source MIT core Stirling-PDF image on Debian 13 (trixie-slim) with Adoptium Temurin 25 JRE and OCR tools, maintained by Daniel G. Cosenza from FNX Labs." \
-      org.opencontainers.image.version="${STIRLING_VERSION}" \
-      org.opencontainers.image.revision="${IMAGE_REVISION}" \
-      org.opencontainers.image.created="${IMAGE_CREATED}" \
-      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/stirling-pdf" \
-      org.opencontainers.image.source="${IMAGE_SOURCE}" \
-      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
-      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.base.name="debian:trixie-slim" \
-      io.github.dgcosenza.stirling_pdf.version="${STIRLING_VERSION}" \
-      io.github.dgcosenza.stirling_pdf.flavor="core-mit"
 
 RUN set -eux; \
     apt-get update; \
@@ -236,7 +218,26 @@ RUN set -eux; \
     qpdf --version; \
     tesseract --version
 
-ENV LANG=C.UTF-8 \
+COPY --from=app-build --chown=1000:1000 /app/out-app.jar /app.jar
+COPY --from=app-build --chown=1000:1000 /app/out-restart-helper.jar /restart-helper.jar
+COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init.sh /scripts/init.sh
+COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init-without-ocr.sh /scripts/init-without-ocr.sh
+COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/installFonts.sh /scripts/installFonts.sh
+COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/stirling-diagnostics.sh /scripts/stirling-diagnostics.sh
+
+# ---- Final stage: flattened rootfs (zero base-upgrade waste in Dive) ----
+FROM scratch AS runtime
+
+ARG STIRLING_VERSION
+ARG IMAGE_CREATED
+ARG IMAGE_REVISION
+ARG IMAGE_SOURCE
+
+# hadolint ignore=DL3067
+COPY --from=runtime-root / /
+
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     VERSION_TAG="${STIRLING_VERSION}" \
     TESS_BASE_PATH=/usr/share/tesseract-ocr/5/tessdata \
@@ -253,13 +254,6 @@ ENV LANG=C.UTF-8 \
     TMP=/tmp/stirling-pdf \
     DBUS_SESSION_BUS_ADDRESS=/dev/null
 
-COPY --from=app-build --chown=1000:1000 /app/out-app.jar /app.jar
-COPY --from=app-build --chown=1000:1000 /app/out-restart-helper.jar /restart-helper.jar
-COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init.sh /scripts/init.sh
-COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init-without-ocr.sh /scripts/init-without-ocr.sh
-COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/installFonts.sh /scripts/installFonts.sh
-COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/stirling-diagnostics.sh /scripts/stirling-diagnostics.sh
-
 VOLUME ["/configs", "/logs", "/customFiles", "/usr/share/tesseract-ocr/5/tessdata"]
 
 EXPOSE 8080/tcp
@@ -271,3 +265,18 @@ CMD []
 
 HEALTHCHECK --interval=30s --timeout=15s --start-period=120s --retries=5 \
     CMD ["curl", "-fsS", "--max-time", "10", "http://127.0.0.1:8080/api/v1/info/status"]
+
+LABEL org.opencontainers.image.title="Stirling-PDF (Open-Source Core) on Debian 13 (trixie)" \
+      org.opencontainers.image.description="Hardened open-source MIT core Stirling-PDF image on Debian 13 (trixie-slim) with Adoptium Temurin 25 JRE and OCR tools, maintained by Daniel G. Cosenza from FNX Labs." \
+      org.opencontainers.image.version="${STIRLING_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}" \
+      org.opencontainers.image.created="${IMAGE_CREATED}" \
+      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/stirling-pdf" \
+      org.opencontainers.image.source="${IMAGE_SOURCE}" \
+      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
+      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.base.name="debian:trixie-slim" \
+      io.github.dgcosenza.stirling_pdf.version="${STIRLING_VERSION}" \
+      io.github.dgcosenza.stirling_pdf.flavor="core-mit"
