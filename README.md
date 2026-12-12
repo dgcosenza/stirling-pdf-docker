@@ -46,24 +46,24 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 <!-- versions:start -->
 | Component | Resolved Version |
 | --- | --- |
-| Stirling-PDF (MIT core) | `3.5.0` |
+| Stirling-PDF (MIT core) | `3.6.0` |
 | Java Runtime | `openjdk version "25.0.5.1" 2026-11-17 LTS` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
-| Uncompressed size (per arch) | `amd64: 461.1 MB, arm64: 842.2 MB` |
-| Last verified build (UTC) | `2026-12-11` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:fbbfdd479b28b64a515fc1e4bcc6273b674b90f61d747508ff361006b9fb6f0a` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:fbbfdd479b28b64a515fc1e4bcc6273b674b90f61d747508ff361006b9fb6f0a` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:fbbfdd479b28b64a515fc1e4bcc6273b674b90f61d747508ff361006b9fb6f0a` |
+| Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.7 MB` |
+| Last verified build (UTC) | `2026-12-12` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (45 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.5.0` -> `3.5.0`
-- **Upstream version changed:** `no`
-- Official Stirling-PDF v3.5.0 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.5.0).
-- Stirling Office Convert has now replaced Libreoffice in our docker containers!
-- Along with speed increases and better quality conversions it also means our docker going forward in 3.5.1 will be half the size!  Thank you to everyone who sent us example files...
+- **Stirling-PDF:** `3.5.0` -> `3.6.0`
+- **Upstream version changed:** `yes`
+- Official Stirling-PDF v3.6.0 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.0).
+- We have a brand new PDF accessibility tool! It checks your PDFs against PDF/UA and lets you fix and tag them directly in the viewer. This is our first big step towards a much gr...
+- We have also changed Team plan pricing from 100 user blocks to per user pricing! It is now $1 per user per month or $10 per user peryear (on top of the existing free users), so...
 <!-- versions:end -->
 
 ---
