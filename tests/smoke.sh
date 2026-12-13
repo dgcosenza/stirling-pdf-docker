@@ -53,7 +53,7 @@ echo "OK: Running as UID ${UID_ACTUAL} (stirlingpdfuser)"
 echo "Verifying /api/v1/info/status returns UP..."
 STATUS_JSON="$(docker exec "${CONTAINER_NAME}" curl -fsS http://127.0.0.1:8080/api/v1/info/status)"
 echo "Status response: ${STATUS_JSON}"
-printf '%s' "${STATUS_JSON}" | grep -q '"status":"UP"'
+grep -q '"status":"UP"' <<< "${STATUS_JSON}"
 echo "OK: API status is UP"
 
 echo "Verifying web UI returns HTTP 200..."
