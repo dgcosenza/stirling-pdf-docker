@@ -51,16 +51,16 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.7 MB` |
-| Last verified build (UTC) | `2026-12-12` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:499c4730accaea074e0995835e15fbff408ebd40b75b69bbd01feb22fc22e945` |
+| Last verified build (UTC) | `2026-12-13` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:ca1170bb5483f8c21f5a21c2b33748a2395c530cad6b446b1c0e9d7bc9f734b7` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:ca1170bb5483f8c21f5a21c2b33748a2395c530cad6b446b1c0e9d7bc9f734b7` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:ca1170bb5483f8c21f5a21c2b33748a2395c530cad6b446b1c0e9d7bc9f734b7` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (45 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.5.0` -> `3.6.0`
-- **Upstream version changed:** `yes`
+- **Stirling-PDF:** `3.6.0` -> `3.6.0`
+- **Upstream version changed:** `no`
 - Official Stirling-PDF v3.6.0 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.0).
 - We have a brand new PDF accessibility tool! It checks your PDFs against PDF/UA and lets you fix and tag them directly in the viewer. This is our first big step towards a much gr...
 - We have also changed Team plan pricing from 100 user blocks to per user pricing! It is now $1 per user per month or $10 per user peryear (on top of the existing free users), so...
