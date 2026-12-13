@@ -25,8 +25,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - We have a brand new PDF accessibility tool! It checks your PDFs against PDF/UA and lets you fix and tag them directly in the viewer. This is our first big step towards a much gr...
   - We have also changed Team plan pricing from 100 user blocks to per user pricing! It is now $1 per user per month or $10 per user peryear (on top of the existing free users), so...
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (45 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:ca1170bb5483f8c21f5a21c2b33748a2395c530cad6b446b1c0e9d7bc9f734b7` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:2b77485f262577b6105baf9d70f1c84be779964d8b73d35d77c68ae0fb6ced1c` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.6.0] — 2026-12-12
