@@ -46,24 +46,24 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 <!-- versions:start -->
 | Component | Resolved Version |
 | --- | --- |
-| Stirling-PDF (MIT core) | `3.6.0` |
+| Stirling-PDF (MIT core) | `3.6.1` |
 | Java Runtime | `openjdk version "25.0.5.1" 2026-11-17 LTS` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.7 MB` |
-| Last verified build (UTC) | `2026-12-13` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:2b77485f262577b6105baf9d70f1c84be779964d8b73d35d77c68ae0fb6ced1c` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:2b77485f262577b6105baf9d70f1c84be779964d8b73d35d77c68ae0fb6ced1c` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:2b77485f262577b6105baf9d70f1c84be779964d8b73d35d77c68ae0fb6ced1c` |
+| Last verified build (UTC) | `2026-12-14` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (45 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.6.0` -> `3.6.0`
-- **Upstream version changed:** `no`
-- Official Stirling-PDF v3.6.0 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.0).
-- We have a brand new PDF accessibility tool! It checks your PDFs against PDF/UA and lets you fix and tag them directly in the viewer. This is our first big step towards a much gr...
-- We have also changed Team plan pricing from 100 user blocks to per user pricing! It is now $1 per user per month or $10 per user peryear (on top of the existing free users), so...
+- **Stirling-PDF:** `3.6.0` -> `3.6.1`
+- **Upstream version changed:** `yes`
+- Official Stirling-PDF v3.6.1 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.1).
+- Quick hotfix for the following bugs:
+- Windows desktop printing bug
 <!-- versions:end -->
 
 ---
