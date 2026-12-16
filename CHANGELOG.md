@@ -25,8 +25,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - Quick hotfix for the following bugs:
   - Windows desktop printing bug
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (46 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:7eca373e0bc1fcbcb232ff2b694bbb1f0bb48218b02dfd536d07b3a0c331165d` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:ac49eb32db081601d6d16bdd49f25eb5da3e694372a417b84c060f05e5954029` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.6.1] — 2026-12-14
