@@ -51,16 +51,16 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.7 MB` |
-| Last verified build (UTC) | `2026-12-14` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:7f10227e9160dfc3a2e17a52b7fa3d26fb08c499c6ad5bb7ba6f272bbbea10ad` |
+| Last verified build (UTC) | `2026-12-16` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:7eca373e0bc1fcbcb232ff2b694bbb1f0bb48218b02dfd536d07b3a0c331165d` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:7eca373e0bc1fcbcb232ff2b694bbb1f0bb48218b02dfd536d07b3a0c331165d` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:7eca373e0bc1fcbcb232ff2b694bbb1f0bb48218b02dfd536d07b3a0c331165d` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
-| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (45 upstream-unfixed) |
+| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (46 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.6.0` -> `3.6.1`
-- **Upstream version changed:** `yes`
+- **Stirling-PDF:** `3.6.1` -> `3.6.1`
+- **Upstream version changed:** `no`
 - Official Stirling-PDF v3.6.1 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.1).
 - Quick hotfix for the following bugs:
 - Windows desktop printing bug
