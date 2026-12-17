@@ -13,6 +13,22 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 <!-- changelog:auto -->
 
+## [3.6.1] — 2026-12-17
+
+### Automated Daily Build
+- Verified components: Stirling-PDF (MIT core) `3.6.1`, Java Runtime `openjdk version "25.0.5.1" 2026-11-17 LTS`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream changes:
+  - **Stirling-PDF:** `3.6.1` -> `3.6.1`
+  - **Upstream version changed:** `no`
+  - Official Stirling-PDF v3.6.1 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.1).
+  - Quick hotfix for the following bugs:
+  - Windows desktop printing bug
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (48 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:e1867a1f09bf9b2a9476a6201b50f7b68b4f0d4e669dc22ade6e2447e074acf9` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+---
+
 ## [3.6.1] — 2026-12-16
 
 ### Automated Daily Build
