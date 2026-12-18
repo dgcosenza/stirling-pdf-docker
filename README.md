@@ -47,24 +47,24 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 <!-- versions:start -->
 | Component | Resolved Version |
 | --- | --- |
-| Stirling-PDF (MIT core) | `3.6.1` |
+| Stirling-PDF (MIT core) | `3.6.2` |
 | Java Runtime | `openjdk version "25.0.5.1" 2026-11-17 LTS` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
-| Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.7 MB` |
-| Last verified build (UTC) | `2026-12-17` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:e1867a1f09bf9b2a9476a6201b50f7b68b4f0d4e669dc22ade6e2447e074acf9` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:e1867a1f09bf9b2a9476a6201b50f7b68b4f0d4e669dc22ade6e2447e074acf9` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:e1867a1f09bf9b2a9476a6201b50f7b68b4f0d4e669dc22ade6e2447e074acf9` |
+| Uncompressed size (per arch) | `amd64: 447.8 MB, arm64: 828.6 MB` |
+| Last verified build (UTC) | `2026-12-18` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:0f7e1e0aaba6c7d1875d1a7b48f09532be67c29c10201ddb7a8072381f99ae88` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:0f7e1e0aaba6c7d1875d1a7b48f09532be67c29c10201ddb7a8072381f99ae88` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:0f7e1e0aaba6c7d1875d1a7b48f09532be67c29c10201ddb7a8072381f99ae88` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (48 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.6.1` -> `3.6.1`
-- **Upstream version changed:** `no`
-- Official Stirling-PDF v3.6.1 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.1).
-- Quick hotfix for the following bugs:
-- Windows desktop printing bug
+- **Stirling-PDF:** `3.6.1` -> `3.6.2`
+- **Upstream version changed:** `yes`
+- Official Stirling-PDF v3.6.2 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.2).
+- This release is mostly reading order customisation for PDF/UA and minor improvements and fixes across the app!
+- The accessibility editor from 3.6.0 got some good additions:
 <!-- versions:end -->
 
 ---
