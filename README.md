@@ -29,6 +29,7 @@
 [![Upstream License](https://img.shields.io/badge/upstream-MIT-green?logo=opensourceinitiative&logoColor=white)](https://github.com/Stirling-Tools/Stirling-PDF/blob/main/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/stirling-pdf-docker?logo=github)](https://github.com/dgcosenza/stirling-pdf-docker/issues)
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
+[![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
 A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** container image compiled from official upstream release tags (`STIRLING_FLAVOR=core`, `DISABLE_ADDITIONAL_FEATURES=true`, `BUILD_PORTAL=false`) on **Debian 13 (`trixie-slim`)** with **Adoptium Temurin 25 JRE** and OCR/PDF CLI tooling (`tesseract-ocr`, `qpdf`, `poppler-utils`, `unpaper`, `pngquant`), maintained by **Daniel G. Cosenza from FNX Labs**.
 
@@ -79,6 +80,8 @@ Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/sti
 | `sha-<short>` | **Immutable** | Packaging repository Git commit tag. |
 | `<version>` (e.g. `3.5.0`) | Moving | Latest verified Debian 13 security rebuild of that Stirling-PDF release. |
 | `latest` | Moving | Latest verified build tracking the newest official Stirling-PDF release. |
+
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Pin by immutable registry digest rather than an unpinned moving tag:
 
