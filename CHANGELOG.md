@@ -25,8 +25,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - This release is mostly reading order customisation for PDF/UA and minor improvements and fixes across the app!
   - The accessibility editor from 3.6.0 got some good additions:
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (50 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:0f79e33dafdecc6b969110adb276f569458cdc421feb94868253be5770ff340d` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:595a40ff1b3508d073353709f9b045ff892843fd631fb50b47bbb2b13483f0ea` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.6.2] — 2026-12-20
