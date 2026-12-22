@@ -13,6 +13,22 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 <!-- changelog:auto -->
 
+## [3.6.2] — 2026-12-22
+
+### Automated Daily Build
+- Verified components: Stirling-PDF (MIT core) `3.6.2`, Java Runtime `openjdk version "25.0.5.1" 2026-11-17 LTS`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream changes:
+  - **Stirling-PDF:** `3.6.2` -> `3.6.2`
+  - **Upstream version changed:** `no`
+  - Official Stirling-PDF v3.6.2 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.2).
+  - This release is mostly reading order customisation for PDF/UA and minor improvements and fixes across the app!
+  - The accessibility editor from 3.6.0 got some good additions:
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (50 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:de32ee694c52a953d8bbfc2f3c9f290b41d11b764a6e34e4c05eb6d9dd913de1` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+---
+
 ## [3.6.2] — 2026-12-21
 
 ### Automated Daily Build
