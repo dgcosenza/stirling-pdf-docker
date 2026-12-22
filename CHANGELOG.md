@@ -24,9 +24,8 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - Official Stirling-PDF v3.6.2 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.2).
   - This release is mostly reading order customisation for PDF/UA and minor improvements and fixes across the app!
   - The accessibility editor from 3.6.0 got some good additions:
-- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (50 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:de32ee694c52a953d8bbfc2f3c9f290b41d11b764a6e34e4c05eb6d9dd913de1` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (52 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:de257c24cd9ebb508455649dadf701d8bb9b119cd3dd5ec8f0f1e1212196a7fd` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.6.2] — 2026-12-21
