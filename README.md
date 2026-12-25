@@ -48,24 +48,24 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 <!-- versions:start -->
 | Component | Resolved Version |
 | --- | --- |
-| Stirling-PDF (MIT core) | `3.6.2` |
+| Stirling-PDF (MIT core) | `3.6.3` |
 | Java Runtime | `openjdk version "25.0.5.1" 2026-11-17 LTS` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
-| Uncompressed size (per arch) | `amd64: 447.7 MB, arm64: 828.6 MB` |
-| Last verified build (UTC) | `2026-12-24` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:f081be52e36e7ae60fafd8d04889b024fec3f1315fe51b6c589bd4b0ee4fdbce` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:f081be52e36e7ae60fafd8d04889b024fec3f1315fe51b6c589bd4b0ee4fdbce` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:f081be52e36e7ae60fafd8d04889b024fec3f1315fe51b6c589bd4b0ee4fdbce` |
+| Uncompressed size (per arch) | `amd64: 455.0 MB, arm64: 835.8 MB` |
+| Last verified build (UTC) | `2026-12-25` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (53 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.6.2` -> `3.6.2`
-- **Upstream version changed:** `no`
-- Official Stirling-PDF v3.6.2 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.2).
-- This release is mostly reading order customisation for PDF/UA and minor improvements and fixes across the app!
-- The accessibility editor from 3.6.0 got some good additions:
+- **Stirling-PDF:** `3.6.2` -> `3.6.3`
+- **Upstream version changed:** `yes`
+- Official Stirling-PDF v3.6.3 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.3).
+- A smaller release this time, mostly improvements and fixes across the app!
+- Shared signing has been brought up to date with the Sign with Certificate redesign from 3.6.0:
 <!-- versions:end -->
 
 ---

@@ -3,32 +3,32 @@
   "upstream_name": "Stirling-Tools/Stirling-PDF (MIT core)",
   "upstream_license": "MIT",
   "packaging_license": "MIT",
-  "stirling_version": "3.6.2",
-  "upstream_version": "3.6.2",
+  "stirling_version": "3.6.3",
+  "upstream_version": "3.6.3",
   "upstream_commit": "",
-  "changelog_version": "3.6.2",
+  "changelog_version": "3.6.3",
   "architectures": [
     "linux/amd64",
     "linux/arm64"
   ],
   "sizes_mb": {
-    "amd64": "447.7",
-    "arm64": "828.6"
+    "amd64": "455.0",
+    "arm64": "835.8"
   },
   "signed": true,
   "slsa_provenance": true,
   "components": {
-    "Stirling-PDF (MIT core)": "3.6.2",
+    "Stirling-PDF (MIT core)": "3.6.3",
     "Java Runtime": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
     "Base OS": "Debian 13.8 (trixie-slim)"
   },
   "base_image": "debian:trixie-slim",
   "base_digest": "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
   "debian_version": "13.8",
-  "build_date": "2026-12-24",
-  "built_at_utc": "2026-12-24T16:20:44Z",
-  "image_digest": "dgcosenza/stirling-pdf@sha256:f081be52e36e7ae60fafd8d04889b024fec3f1315fe51b6c589bd4b0ee4fdbce",
-  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:f081be52e36e7ae60fafd8d04889b024fec3f1315fe51b6c589bd4b0ee4fdbce",
+  "build_date": "2026-12-25",
+  "built_at_utc": "2026-12-25T16:27:33Z",
+  "image_digest": "dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd",
+  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",
