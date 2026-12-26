@@ -53,16 +53,16 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 455.0 MB, arm64: 835.8 MB` |
-| Last verified build (UTC) | `2026-12-25` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:32d999ff7d0a67a446f70041f4301ab17dc48c758377ddc8738dc7859ee30dbd` |
+| Last verified build (UTC) | `2026-12-26` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:c24f54123b5864a7adb7a0f2803abcc139c73de4149b29a4b4fda5f2e73a1a6f` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:c24f54123b5864a7adb7a0f2803abcc139c73de4149b29a4b4fda5f2e73a1a6f` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:c24f54123b5864a7adb7a0f2803abcc139c73de4149b29a4b4fda5f2e73a1a6f` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (53 upstream-unfixed) |
 
 **Recent upstream changes:**
-- **Stirling-PDF:** `3.6.2` -> `3.6.3`
-- **Upstream version changed:** `yes`
+- **Stirling-PDF:** `3.6.3` -> `3.6.3`
+- **Upstream version changed:** `no`
 - Official Stirling-PDF v3.6.3 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.3).
 - A smaller release this time, mostly improvements and fixes across the app!
 - Shared signing has been brought up to date with the Sign with Certificate redesign from 3.6.0:
