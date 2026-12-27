@@ -7,6 +7,11 @@ This image bundles software from the following open-source projects. Each compon
 - **License:** MIT License (excluding `app/proprietary/`, `app/saas/`, `engine/`, and proprietary frontend directories, which are purged prior to compilation and excluded via `STIRLING_FLAVOR=core` and `-PbuildWithPortal=false`)
 - **Source:** https://github.com/Stirling-Tools/Stirling-PDF
 
+## Built-In Rust Auth Gate (`stirling-auth-gate`)
+
+- **License:** MIT License (Copyright Daniel G. Cosenza from FNX Labs)
+- **Key Rust dependencies:** `axum` (MIT), `tokio` (MIT), `hyper` / `hyper-util` (MIT), `argon2` (MIT/Apache-2.0), `hmac` / `sha2` (MIT/Apache-2.0), `subtle` (BSD-3-Clause), `rusqlite` with bundled SQLite (MIT / Public Domain), `serde` / `serde_json` (MIT/Apache-2.0), `rand` (MIT/Apache-2.0), `url` (MIT/Apache-2.0), `zeroize` (MIT/Apache-2.0).
+
 ## Eclipse Adoptium Temurin 25 JRE
 
 - **License:** GPL-2.0-with-classpath-exception
@@ -18,4 +23,4 @@ This image bundles software from the following open-source projects. Each compon
 
 ---
 
-This repository's own build definitions, CI workflows, tests, and documentation are licensed under the MIT License — Copyright (c) 2026 Daniel G. Cosenza from FNX Labs (see [LICENSE](LICENSE)).
+This repository's own build definitions, built-in `stirling-auth-gate` source code, CI workflows, tests, and documentation are licensed under the MIT License, Copyright (c) 2026 Daniel G. Cosenza from FNX Labs (see [LICENSE](LICENSE)).

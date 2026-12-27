@@ -31,7 +31,7 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
-A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** container image compiled from official upstream release tags (`STIRLING_FLAVOR=core`, `DISABLE_ADDITIONAL_FEATURES=true`, `BUILD_PORTAL=false`) on **Debian 13 (`trixie-slim`)** with **Adoptium Temurin 25 JRE** and OCR/PDF CLI tooling (`tesseract-ocr`, `qpdf`, `poppler-utils`, `unpaper`, `pngquant`), maintained by **Daniel G. Cosenza from FNX Labs**.
+A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** container image compiled from official upstream release tags (`STIRLING_FLAVOR=core`, `DISABLE_ADDITIONAL_FEATURES=true`, `BUILD_PORTAL=false`) on **Debian 13 (`trixie-slim`)** with **Adoptium Temurin 25 JRE**, OCR/PDF CLI tooling (`tesseract-ocr`, `qpdf`, `poppler-utils`, `unpaper`, `pngquant`), and an opt-in **100% MIT-licensed built-in Rust Argon2id login gate (`stirling-auth-gate`)**, maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/stirling-pdf`](https://hub.docker.com/r/dgcosenza/stirling-pdf)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/stirling-pdf`](https://github.com/dgcosenza/stirling-pdf-docker/pkgs/container/stirling-pdf) (identical signed multi-arch digest)
@@ -39,7 +39,7 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 - **Source Repository:** [`dgcosenza/stirling-pdf-docker`](https://github.com/dgcosenza/stirling-pdf-docker)
 - **Upstream Application:** [`Stirling-Tools/Stirling-PDF`](https://github.com/Stirling-Tools/Stirling-PDF) (`MIT` core)
 
-> **License boundary:** This image builds **exclusively the MIT-licensed open-source core** of Stirling-PDF. Upstream proprietary directories (`app/proprietary/src`, `app/saas`, `engine`) are purged before compilation and never redistributed. Features governed by the proprietary Stirling PDF User License (such as the proprietary login/security module and enterprise portal) are intentionally excluded; protect public deployments with an authenticating reverse proxy or Zero Trust access layer.
+> **License boundary:** This image builds **exclusively the MIT-licensed open-source core** of Stirling-PDF. Upstream proprietary directories (`app/proprietary/src`, `app/saas`, `engine`) are purged before compilation and never redistributed. For private or internet-facing deployments, enable the built-in MIT-licensed Rust Argon2id login gate (`REQUIRE_LOGIN=true`) documented below.
 
 ---
 
@@ -76,12 +76,12 @@ Identical multi-arch OCI digests are published to **Docker Hub** (`dgcosenza/sti
 
 | Tag | Policy | Description |
 | --- | --- | --- |
-| `<version>-<YYYYMMDD>` (e.g. `3.5.0-20261125`) | **Immutable** | Date-stamped daily rebuild pinning the Stirling-PDF release and UTC build date. |
+| `<version>-<YYYYMMDD>` (e.g. `3.6.3-20261227`) | **Immutable** | Date-stamped daily rebuild pinning the Stirling-PDF release and UTC build date. |
 | `sha-<short>` | **Immutable** | Packaging repository Git commit tag. |
-| `<version>` (e.g. `3.5.0`) | Moving | Latest verified Debian 13 security rebuild of that Stirling-PDF release. |
+| `<version>` (e.g. `3.6.3`) | Moving | Latest verified Debian 13 security rebuild of that Stirling-PDF release. |
 | `latest` | Moving | Latest verified build tracking the newest official Stirling-PDF release. |
 
-**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays. See the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Pin by immutable registry digest rather than an unpinned moving tag:
 
@@ -99,12 +99,74 @@ image: registry.gitlab.com/dgcosenza/containers/stirling-pdf:latest@sha256:<dige
 
 | Architecture | Status | Verification |
 | --- | --- | --- |
-| `linux/amd64` | **Published & natively tested** | Built, smoke-tested (`--cap-drop ALL`, UID 1000), Dive-gated, Syft/Trivy/Grype-scanned, and Cosign-signed on native x86_64 CI runners. |
-| `linux/arm64` | **Published & natively tested** | Built, smoke-tested (`--cap-drop ALL`, UID 1000), Dive-gated, Syft/Trivy/Grype-scanned, and Cosign-signed on native ARM64 CI runners. |
+| `linux/amd64` | **Published & natively tested** | Built, smoke-tested (`--cap-drop ALL`, UID 1000, default + Argon2id gate), Dive-gated, Syft/Trivy/Grype-scanned, and Cosign-signed on native x86_64 CI runners. |
+| `linux/arm64` | **Published & natively tested** | Built, smoke-tested (`--cap-drop ALL`, UID 1000, default + Argon2id gate), Dive-gated, Syft/Trivy/Grype-scanned, and Cosign-signed on native ARM64 CI runners. |
 
 ---
 
-## Quick Start
+## Built-In MIT Rust Argon2id Login Gate (`REQUIRE_LOGIN=true`)
+
+This image bundles **`stirling-auth-gate`** (`/usr/local/bin/stirling-auth-gate`), a compact 100% MIT-licensed Rust reverse-proxy authentication gate built right into the container:
+
+- **Zero overhead by default:** When `REQUIRE_LOGIN` is unset or `false`, `/scripts/entrypoint.sh` executes Stirling-PDF directly on `0.0.0.0:${SERVER_PORT:-8080}` with 100% backwards compatibility.
+- **Process isolation when enabled (`REQUIRE_LOGIN=true` or `1`):** Stirling-PDF Java is bound strictly to `127.0.0.1:8081` (unreachable outside the container, with credential env vars stripped from its environment) while `stirling-auth-gate` listens on `0.0.0.0:${SERVER_PORT:-8080}` and streams authenticated HTTP multipart uploads/downloads and WebSockets without full-body buffering.
+- **RFC 9106 Argon2id (`m=65536 KiB`, `t=4`, `p=1`):** Prefers zero-plaintext `PASSWORD_HASH_FILE` or `PASSWORD_HASH` (with backwards-compatible `PASSWORD_FILE` / `PASSWORD` hashed once on startup and zeroized in memory).
+- **Hardened controls:** Constant-time credential verification with anti-timing dummy Argon2id hash, bounded concurrency semaphore + waiter queue (`503` + `Retry-After: 2`), persistent SQLite WAL (`0600`) for IPv4 / IPv6 `/64` rate limiting (`10` attempts / `300s`) and restart-persistent session revocation (`POST /auth/logout`), strict CSRF (`Sec-Fetch-Site` + `Origin`/`Referer`), user-selectable session duration (`1d`, `7d`, `14d` default, `30d`), `__Host-stirling_session` HTTPS cookie (stripped before proxying upstream), and unauthenticated `/api/v1/info/status` healthcheck passthrough.
+
+### 1. Generate an Argon2id password hash (zero plaintext on disk)
+
+```bash
+mkdir -p ./secrets && chmod 0700 ./secrets
+printf '%s\n' 'replace-with-a-strong-passphrase' \
+  | docker run --rm -i dgcosenza/stirling-pdf:latest --hash-password \
+  > ./secrets/password_hash
+chmod 0600 ./secrets/password_hash
+```
+
+### 2. Enable in Docker Compose
+
+```yaml
+services:
+  stirling-pdf:
+    image: dgcosenza/stirling-pdf:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp/stirling-pdf:nosuid,size=512m
+      - /home/stirlingpdfuser:nosuid,size=64m
+    environment:
+      - REQUIRE_LOGIN=true
+      - USERNAME=admin
+      - PASSWORD_HASH_FILE=/run/secrets/password_hash
+      - TRUST_PROXY=true
+      - SYSTEM_DEFAULTLOCALE=en-GB
+      - SPRINGDOC_APIDOCS_ENABLED=false
+      - SPRINGDOC_SWAGGERUI_ENABLED=false
+      - JAVA_TOOL_OPTIONS=-XX:MaxMetaspaceSize=256m
+    secrets:
+      - password_hash
+    volumes:
+      - ./trainingData:/usr/share/tesseract-ocr/5/tessdata
+      - ./extraConfigs:/configs
+      - ./customFiles:/customFiles
+      - ./logs:/logs
+    ports:
+      - "127.0.0.1:8080:8080"
+
+secrets:
+  password_hash:
+    file: ./secrets/password_hash
+```
+
+To sign out from a browser, submit `POST /auth/logout` or open `/auth/logout` to revoke the session token in persistent SQLite WAL storage.
+
+---
+
+## Quick Start (Default Unauthenticated Mode)
 
 ### Docker CLI (hardened, rootless)
 
@@ -125,43 +187,7 @@ docker run -d --name stirling-pdf \
   dgcosenza/stirling-pdf:latest
 ```
 
-### Hardened Docker Compose
-
-See [`docker-compose.example.yml`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/docker-compose.example.yml):
-
-```yaml
-services:
-  stirling-pdf:
-    image: dgcosenza/stirling-pdf:latest
-    restart: unless-stopped
-    read_only: true
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    tmpfs:
-      - /tmp/stirling-pdf:nosuid,size=512m
-      - /home/stirlingpdfuser:nosuid,size=64m
-    environment:
-      - SYSTEM_DEFAULTLOCALE=en-GB
-      - LANGUAGE=en_GB:en
-      - SPRINGDOC_APIDOCS_ENABLED=false
-      - SPRINGDOC_SWAGGERUI_ENABLED=false
-      - JAVA_TOOL_OPTIONS=-XX:MaxMetaspaceSize=256m
-    volumes:
-      - ./trainingData:/usr/share/tesseract-ocr/5/tessdata
-      - ./extraConfigs:/configs
-      - ./customFiles:/customFiles
-      - ./logs:/logs
-    ports:
-      - "127.0.0.1:8080:8080"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS --max-time 10 http://127.0.0.1:8080/api/v1/info/status || exit 1"]
-      interval: 30s
-      timeout: 15s
-      retries: 5
-      start_period: 120s
-```
+See [`docker-compose.example.yml`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/docker-compose.example.yml) for a full hardened Docker Compose template.
 
 ---
 
@@ -171,8 +197,17 @@ services:
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `SYSTEM_DEFAULTLOCALE` | Default UI locale (e.g. `en-GB`, `en-US`) | — |
-| `LANGUAGE` | Locale preference | — |
+| `REQUIRE_LOGIN` | Enable built-in MIT Rust Argon2id login gate (`true` or `1`) | `false` |
+| `PASSWORD_HASH_FILE` / `PASSWORD_HASH` | RFC 9106 Argon2id PHC hash (takes priority; zero plaintext password) | unset |
+| `PASSWORD_FILE` / `PASSWORD` | Fallback plaintext password hashed once with Argon2id on startup | unset |
+| `USERNAME_FILE` / `USERNAME` | Optional username (when unset, gate runs in password-only mode) | unset |
+| `SESSION_SECRET_FILE` / `SESSION_SECRET` | HMAC-SHA256 signing secret (>= 32 chars); auto-persisted at `/configs/.auth-session-secret` (`0600`) if unset | auto |
+| `TRUST_PROXY` | Honor `CF-Connecting-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host` from a trusted reverse proxy (`true` or `1`) | `false` |
+| `AUTH_STATE_DB` | SQLite WAL database path for rate limits and revoked sessions (`0600`) | `/configs/auth-state.sqlite` |
+| `ARGON2_MAX_CONCURRENCY` | Maximum concurrent Argon2id verifications (`1..8`) | `2` |
+| `AUTH_DEFAULT_DURATION` | Default login dropdown duration (`1d`, `7d`, `14d`, `30d`) | `14d` |
+| `SYSTEM_DEFAULTLOCALE` | Default UI locale (e.g. `en-GB`, `en-US`) | unset |
+| `LANGUAGE` | Locale preference | unset |
 | `SPRINGDOC_APIDOCS_ENABLED` | Enable OpenAPI JSON docs endpoint | `true` (set `false` in production) |
 | `SPRINGDOC_SWAGGERUI_ENABLED` | Enable Swagger UI | `true` (set `false` in production) |
 | `JAVA_TOOL_OPTIONS` / `JAVA_CUSTOM_OPTS` | Additional JVM flags | `""` |
@@ -185,11 +220,11 @@ services:
 
 | Path / Port | Mode / Owner | Purpose |
 | --- | --- | --- |
-| `/configs` | `1000:1000` | Persistent Stirling-PDF configuration (`settings.yml`) |
+| `/configs` | `1000:1000` | Persistent Stirling-PDF config (`settings.yml`), `auth-state.sqlite` (`0600`), and `.auth-session-secret` (`0600`) |
 | `/logs` | `1000:1000` | Application logs |
 | `/customFiles` | `1000:1000` | Custom branding/static overrides |
 | `/usr/share/tesseract-ocr/5/tessdata` | `1000:1000` | Additional Tesseract OCR language files |
-| `8080/tcp` | Non-root HTTP | Stirling-PDF web interface and API |
+| `8080/tcp` | Non-root HTTP | Stirling-PDF web interface and API (or `stirling-auth-gate` when `REQUIRE_LOGIN=true`) |
 
 Runs as non-root **`stirlingpdfuser:stirlingpdfgroup` (UID/GID `1000:1000`)** under `tini` as PID 1, compatible with `cap_drop: [ALL]`, `no-new-privileges:true`, and `read_only: true` (with writable volumes and `tmpfs`).
 
@@ -201,11 +236,13 @@ Runs as non-root **`stirlingpdfuser:stirlingpdfgroup` (UID/GID `1000:1000`)** un
 curl -fsS --max-time 10 http://127.0.0.1:8080/api/v1/info/status
 ```
 
+When `REQUIRE_LOGIN=true`, `GET /api/v1/info/status` passes through unauthenticated so Docker `HEALTHCHECK` and uptime monitors remain healthy while every other route stays protected.
+
 ---
 
 ## Upgrade and Migration from Upstream `frooodle/s-pdf`
 
-1. **Important authentication notice:** Because this image excludes Stirling-PDF's proprietary login module (`app/proprietary`), if your existing deployment relied on `DOCKER_ENABLE_SECURITY=true` / `SECURITY_ENABLE_LOGIN=true`, place an authenticating reverse proxy (or Cloudflare Access / OAuth2 Proxy) in front of port `8080` **before** switching so public exposure does not become unauthenticated.
+1. **Authentication migration:** Because this image excludes Stirling-PDF's proprietary login module (`app/proprietary`), replace `DOCKER_ENABLE_SECURITY=true` / `SECURITY_ENABLE_LOGIN=true` / `SECURITY_INITIALLOGIN_PASSWORD` with the built-in MIT Rust Argon2id gate (`REQUIRE_LOGIN=true`, `USERNAME`, `PASSWORD_HASH_FILE=/run/secrets/password_hash`, and `TRUST_PROXY=true` behind TLS reverse proxies).
 2. Back up `/configs` and `/customFiles` and tag the outgoing image locally for rollback.
 3. Ensure host-mounted `/configs`, `/logs`, and `/customFiles` are writable by UID/GID `1000:1000`.
 4. Replace the image reference with `dgcosenza/stirling-pdf:latest@sha256:<digest>` (or GHCR) and recreate the service.
@@ -237,7 +274,7 @@ cosign verify \
   registry.gitlab.com/dgcosenza/containers/stirling-pdf:latest
 ```
 
-### Verify SPDX / CycloneDX SBOM attestations
+### Verify SPDX / CycloneDX SBOM attestations and SLSA Provenance
 
 ```bash
 cosign verify-attestation \
@@ -245,22 +282,18 @@ cosign verify-attestation \
   --certificate-identity-regexp="^https://github\.com/dgcosenza/stirling-pdf-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   ghcr.io/dgcosenza/stirling-pdf@sha256:<arch-digest>
-```
 
-### Verify SLSA Build Provenance
-
-```bash
 gh attestation verify oci://ghcr.io/dgcosenza/stirling-pdf:latest --owner dgcosenza
 ```
 
 ---
 
-## Security
+## Security & Build Policy
 
-- **Preflight gates:** Every push and PR runs **Hadolint** (blocking on warning+), **Gitleaks** secret scanning across git history, and **public-content/attribution** checks.
+- **Preflight gates:** Every push and PR runs **Hadolint** (blocking on warning+), **ShellCheck**, **Zizmor**, **Gitleaks** secret scanning across git history, and **public-content/attribution** checks.
 - **Vulnerability scan policy (all severities with a fix):** Every build generates **SPDX** and **CycloneDX** SBOMs with **Syft** per architecture, scans with **Trivy** (OS + Java JAR libraries: table, JSON, SARIF upload, blocking `--ignore-unfixed` gate) and **Grype** scanning the SPDX SBOM (`--only-fixed --fail-on negligible`), and enforces a **Dive** efficiency gate (`>= 95%`, `<= 5%` wasted user bytes).
-- **Current status:** **0 fixable vulnerabilities of any severity** across Debian 13 OS packages and compiled Java dependencies.
-- **Dependency automation:** Renovate (`renovate.json`) pins base image digests and GitHub Action commit SHAs; Dependabot security alerts and OpenSSF Scorecard monitoring are enabled.
+- **Current status:** **0 fixable vulnerabilities of any severity** across Debian 13 OS packages, Rust dependencies, and compiled Java dependencies.
+- **Daily rebuilds:** [`.github/workflows/daily.yml`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/.github/workflows/daily.yml) rebuilds daily on native `linux/amd64` and `linux/arm64` runners, runs full default + Argon2id smoke tests (`tests/smoke.sh`), verifies pushed rootfs cryptographic parity, signs with Cosign + SLSA L3, and mirrors identical digests to Docker Hub, GHCR, and GitLab.
 - See [`SECURITY.md`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/SECURITY.md) for private disclosure instructions.
 
 ---
@@ -269,32 +302,9 @@ gh attestation verify oci://ghcr.io/dgcosenza/stirling-pdf:latest --owner dgcose
 
 ```bash
 docker buildx build --platform linux/amd64 --load \
-  --build-arg STIRLING_VERSION=3.5.0 \
+  --build-arg STIRLING_VERSION=3.6.3 \
   -t dgcosenza/stirling-pdf:local .
 ```
-
----
-
-## Update Policy
-
-[`.github/workflows/daily.yml`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/.github/workflows/daily.yml) runs automatically every day at **05:17 UTC**, on pushes to `main`, on pull requests (verification only), and via `workflow_dispatch`:
-
-1. **Preflight & upstream check:** Runs public-content checks, **Hadolint**, and **Gitleaks**; queries the authenticated GitHub API (`Stirling-Tools/Stirling-PDF`) for the latest official release and resolves digest-pinned Debian 13 and Gradle base images, emitting `upstream-changes.md`.
-2. **Multi-arch no-cache rebuild:** Compiles the MIT open-source core edition (`STIRLING_FLAVOR=core`, proprietary trees purged) natively on `linux/amd64` and `linux/arm64` runners with `--no-cache` on schedule and `apt-get upgrade` on `debian:trixie-slim` + Adoptium Temurin 25 JRE.
-3. **Smoke, Dive & vulnerability gates:** Runs [`tests/smoke.sh`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/tests/smoke.sh) natively on both architectures, enforces the **Dive** efficiency gate (`>= 95%`, `<= 5%` wasted), generates **Syft** SPDX + CycloneDX SBOMs per arch, and gates publication on **0 fixable findings of any severity** in both **Trivy** and **Grype** (scanning the SPDX SBOM).
-4. **Multi-registry publish & supply-chain signing:** Assembles the multi-arch OCI manifest index on **GHCR** (`ghcr.io/dgcosenza/stirling-pdf`) and mirrors the identical digest to **Docker Hub** (`dgcosenza/stirling-pdf`) and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/stirling-pdf`) with tags `latest`, `<version>`, `<version>-<YYYYMMDD>`, and `sha-<short>`; signs every digest and attaches SPDX/CycloneDX SBOM attestations via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance; and publishes a signed **GitHub Release** with checksums and SBOMs.
-5. **Automated documentation sync:** Commits updated `versions.json`, the README `Current Versions` block, and a dated `CHANGELOG.md` entry via `github-actions[bot]` (`[skip ci]`, validated by `public-check.sh`), then syncs the Docker Hub overview and short description.
-6. **Failure alerting:** Opens or updates a single GitHub issue labeled `ci-failure` on any `main` or scheduled failure, and auto-closes it on the next green run.
-
----
-
-## Design Decisions
-
-- **Strict open-source MIT build:** Upstream Stirling-PDF mixes MIT core code with proprietary directories (`app/proprietary/`, `app/saas/`, `engine/`) governed by the non-redistributable Stirling PDF User License. Purging those directories before compilation and setting `STIRLING_FLAVOR=core` guarantees clean MIT redistribution compliance.
-- **Debian 13 (`trixie-slim`) + Adoptium Temurin 25 JRE:** Installs `temurin-25-jre` from Adoptium's official GPG-verified Debian 13 APT repository (`3B04D753C9050D9A5D343F39843C48A565F8F04B`) rather than Ubuntu 24.04, with `tini` as PID 1 and non-root execution (`UID 1000`).
-- **SHA-256 verified build toolchain:** Node.js and `task` binaries in the discarded builder stage are fetched directly from upstream releases and verified by SHA-256 checksum rather than piping remote scripts to a shell.
-- **Patched transitive Java dependencies:** The upstream Gradle build pins some transitive libraries to old releases. Where a fixed release exists, the image build pins it as an explicit core-module dependency so Gradle conflict resolution selects the patched version (currently `org.json:json`, resolved from Maven Central on every CI run). `com.posthog.java:posthog:1.2.0` additionally shades a relocated copy of that library with stale Maven metadata, so its shaded classes are rebuilt from the patched release sources and the bundled metadata is corrected. Both copies are verified in the bootJar, so the all-severity vulnerability gate stays green without modifying upstream sources.
-- **Hadolint `DL3008` ignore:** Daily `--no-cache` security rebuilds intentionally pull the newest Debian 13 security updates via `apt-get`.
 
 ---
 
@@ -302,8 +312,8 @@ docker buildx build --platform linux/amd64 --load \
 
 This repository follows a clear packaging-vs-upstream license split:
 
-- **Container packaging, CI workflows, scripts, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
-- **Bundled upstream software — Stirling-PDF Open-Source Core (`upstream: MIT`):** Built exclusively from MIT-licensed core code under the [Stirling-PDF MIT License](https://github.com/Stirling-Tools/Stirling-PDF/blob/main/LICENSE) (all proprietary upstream directories are removed prior to compilation).
+- **Container packaging, built-in `stirling-auth-gate`, CI workflows, scripts, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/LICENSE), copyright **Daniel G. Cosenza from FNX Labs**.
+- **Bundled upstream software, Stirling-PDF Open-Source Core (`upstream: MIT`):** Built exclusively from MIT-licensed core code under the [Stirling-PDF MIT License](https://github.com/Stirling-Tools/Stirling-PDF/blob/main/LICENSE) (all proprietary upstream directories are removed prior to compilation).
 
 Full third-party notices are maintained in [`THIRD-PARTY-NOTICES.md`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/THIRD-PARTY-NOTICES.md). Release history is maintained in [`CHANGELOG.md`](https://github.com/dgcosenza/stirling-pdf-docker/blob/main/CHANGELOG.md).
 

@@ -5,6 +5,7 @@
 
 ARG DEBIAN_BASE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 ARG GRADLE_BASE=gradle:9.7.1-jdk25@sha256:e06837018d077ee7f1218e53499425ca7615702ad58856d980c154caa17eb093
+ARG RUST_BASE=rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e
 ARG STIRLING_VERSION=3.5.0
 ARG NODE_VERSION=24.22.3
 ARG NODE_SHA256_AMD64=4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb
@@ -130,6 +131,24 @@ RUN set -eux; \
     sed -i 's|if \[ -x /scripts/stirling-diagnostics.sh \]|if [ "$(id -u)" -eq 0 ] \&\& [ -x /scripts/stirling-diagnostics.sh ]|' /app/scripts/init-without-ocr.sh; \
     chmod 0755 /app/scripts/*.sh
 
+# ---- Stage 1b: Build MIT-licensed built-in Rust Argon2id auth gate ----
+FROM ${RUST_BASE} AS auth-gate-build
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+WORKDIR /build/auth-gate
+
+COPY auth-gate/Cargo.toml auth-gate/Cargo.lock ./
+COPY auth-gate/src ./src
+COPY auth-gate/assets ./assets
+COPY auth-gate/tests ./tests
+
+RUN set -eux; \
+    cargo test --release --locked; \
+    cargo build --release --locked; \
+    ls -lh target/release/stirling-auth-gate; \
+    ./target/release/stirling-auth-gate --version
+
 # ---- Stage 2: Minimal hardened Debian 13 (trixie-slim) + Temurin 25 JRE runtime ----
 FROM ${DEBIAN_BASE} AS runtime-root
 
@@ -224,6 +243,8 @@ COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init.sh /scrip
 COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/init-without-ocr.sh /scripts/init-without-ocr.sh
 COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/installFonts.sh /scripts/installFonts.sh
 COPY --from=app-build --chown=1000:1000 --chmod=0755 /app/scripts/stirling-diagnostics.sh /scripts/stirling-diagnostics.sh
+COPY --from=auth-gate-build --chown=0:0 --chmod=0755 /build/auth-gate/target/release/stirling-auth-gate /usr/local/bin/stirling-auth-gate
+COPY --chown=1000:1000 --chmod=0755 scripts/entrypoint.sh /scripts/entrypoint.sh
 
 # ---- Final stage: flattened rootfs (zero base-upgrade waste in Dive) ----
 FROM scratch AS runtime
@@ -260,7 +281,7 @@ EXPOSE 8080/tcp
 
 USER stirlingpdfuser:stirlingpdfgroup
 
-ENTRYPOINT ["tini", "--", "/scripts/init.sh"]
+ENTRYPOINT ["tini", "--", "/scripts/entrypoint.sh"]
 CMD []
 
 HEALTHCHECK --interval=30s --timeout=15s --start-period=120s --retries=5 \

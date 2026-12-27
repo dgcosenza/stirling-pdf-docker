@@ -17,6 +17,13 @@ services:
       - SPRINGDOC_APIDOCS_ENABLED=false
       - SPRINGDOC_SWAGGERUI_ENABLED=false
       - JAVA_TOOL_OPTIONS=-XX:MaxMetaspaceSize=256m
+      # Optional built-in MIT Rust Argon2id login gate (uncomment along with secrets below):
+      # - REQUIRE_LOGIN=true
+      # - USERNAME=admin
+      # - PASSWORD_HASH_FILE=/run/secrets/password_hash
+      # - TRUST_PROXY=true
+    # secrets:
+    #   - password_hash
     volumes:
       - ./trainingData:/usr/share/tesseract-ocr/5/tessdata
       - ./extraConfigs:/configs
@@ -37,3 +44,7 @@ services:
           memory: 2048M
         reservations:
           memory: 1024M
+
+# secrets:
+#   password_hash:
+#     file: ./secrets/password_hash

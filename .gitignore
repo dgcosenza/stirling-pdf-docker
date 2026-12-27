@@ -8,4 +8,5 @@ sbom*.json
 provenance*.json
 meta*.json
 upstream-changes*.md
+auth-gate/target/
 .DS_Store
