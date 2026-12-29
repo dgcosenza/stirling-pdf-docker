@@ -12,7 +12,7 @@
     "linux/arm64"
   ],
   "sizes_mb": {
-    "amd64": "456.4",
+    "amd64": "456.3",
     "arm64": "838.2"
   },
   "signed": true,
@@ -25,10 +25,10 @@
   "base_image": "debian:trixie-slim",
   "base_digest": "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
   "debian_version": "13.8",
-  "build_date": "2026-12-28",
-  "built_at_utc": "2026-12-28T19:57:09Z",
-  "image_digest": "dgcosenza/stirling-pdf@sha256:0ce3840f085af2d5adaaf6ab426d433aac53f3795c06a3567e71ff700fd1d862",
-  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:0ce3840f085af2d5adaaf6ab426d433aac53f3795c06a3567e71ff700fd1d862",
+  "build_date": "2026-12-29",
+  "built_at_utc": "2026-12-29T03:23:06Z",
+  "image_digest": "dgcosenza/stirling-pdf@sha256:d25fe0a0542a2d27c52358b0cd4e2cce69a20761b87a2533d0d3ad1817292af4",
+  "ghcr_digest": "ghcr.io/dgcosenza/stirling-pdf@sha256:d25fe0a0542a2d27c52358b0cd4e2cce69a20761b87a2533d0d3ad1817292af4",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",

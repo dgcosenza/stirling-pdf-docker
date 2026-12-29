@@ -52,11 +52,11 @@ A hardened, multi-arch, rootless **open-source MIT core** **Stirling-PDF** conta
 | Java Runtime | `openjdk version "25.0.5.1" 2026-11-17 LTS` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
-| Uncompressed size (per arch) | `amd64: 456.4 MB, arm64: 838.2 MB` |
-| Last verified build (UTC) | `2026-12-28` |
-| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:0ce3840f085af2d5adaaf6ab426d433aac53f3795c06a3567e71ff700fd1d862` |
-| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:0ce3840f085af2d5adaaf6ab426d433aac53f3795c06a3567e71ff700fd1d862` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:0ce3840f085af2d5adaaf6ab426d433aac53f3795c06a3567e71ff700fd1d862` |
+| Uncompressed size (per arch) | `amd64: 456.3 MB, arm64: 838.2 MB` |
+| Last verified build (UTC) | `2026-12-29` |
+| Published multi-arch digest | `dgcosenza/stirling-pdf@sha256:d25fe0a0542a2d27c52358b0cd4e2cce69a20761b87a2533d0d3ad1817292af4` |
+| GHCR mirror | `ghcr.io/dgcosenza/stirling-pdf@sha256:d25fe0a0542a2d27c52358b0cd4e2cce69a20761b87a2533d0d3ad1817292af4` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/stirling-pdf@sha256:d25fe0a0542a2d27c52358b0cd4e2cce69a20761b87a2533d0d3ad1817292af4` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (53 upstream-unfixed) |
 
