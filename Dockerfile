@@ -42,6 +42,16 @@ ARG DEBIAN_FRONTEND=noninteractive
 USER root
 
 RUN set -eux; \
+    expected_arch="${TARGETARCH:-}"; \
+    case "${expected_arch}" in \
+        386) expected_arch="i386" ;; \
+        arm) expected_arch="armhf" ;; \
+    esac; \
+    actual_arch="$(dpkg --print-architecture)"; \
+    if [ -n "${expected_arch}" ] && [ "${actual_arch}" != "${expected_arch}" ]; then \
+        echo "ERROR: stage architecture ${actual_arch} does not match TARGETARCH=${TARGETARCH:-}" >&2; \
+        exit 1; \
+    fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends curl ca-certificates git xz-utils unzip; \
     update-ca-certificates; \
@@ -136,6 +146,8 @@ FROM ${RUST_BASE} AS auth-gate-build
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+ARG TARGETARCH
+
 WORKDIR /build/auth-gate
 
 COPY auth-gate/Cargo.toml auth-gate/Cargo.lock ./
@@ -144,6 +156,16 @@ COPY auth-gate/assets ./assets
 COPY auth-gate/tests ./tests
 
 RUN set -eux; \
+    expected_arch="${TARGETARCH:-}"; \
+    case "${expected_arch}" in \
+        386) expected_arch="i386" ;; \
+        arm) expected_arch="armhf" ;; \
+    esac; \
+    actual_arch="$(dpkg --print-architecture)"; \
+    if [ -n "${expected_arch}" ] && [ "${actual_arch}" != "${expected_arch}" ]; then \
+        echo "ERROR: stage architecture ${actual_arch} does not match TARGETARCH=${TARGETARCH:-}" >&2; \
+        exit 1; \
+    fi; \
     cargo test --release --locked; \
     cargo build --release --locked; \
     ls -lh target/release/stirling-auth-gate; \
@@ -154,11 +176,22 @@ FROM ${DEBIAN_BASE} AS runtime-root
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+ARG TARGETARCH
 ARG STIRLING_VERSION
 ARG ADOPTIUM_GPG_FPR
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN set -eux; \
+    expected_arch="${TARGETARCH:-}"; \
+    case "${expected_arch}" in \
+        386) expected_arch="i386" ;; \
+        arm) expected_arch="armhf" ;; \
+    esac; \
+    actual_arch="$(dpkg --print-architecture)"; \
+    if [ -n "${expected_arch}" ] && [ "${actual_arch}" != "${expected_arch}" ]; then \
+        echo "ERROR: stage architecture ${actual_arch} does not match TARGETARCH=${TARGETARCH:-}" >&2; \
+        exit 1; \
+    fi; \
     apt-get update; \
     apt-get -y upgrade; \
     apt-get install -y --no-install-recommends \
