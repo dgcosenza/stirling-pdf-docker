@@ -13,6 +13,22 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 <!-- changelog:auto -->
 
+## [3.6.3] — 2026-12-30
+
+### Automated Daily Build
+- Verified components: Stirling-PDF (MIT core) `3.6.3`, Java Runtime `openjdk version "25.0.5.1" 2026-11-17 LTS`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream changes:
+  - **Stirling-PDF:** `3.6.3` -> `3.6.3`
+  - **Upstream version changed:** `no`
+  - Official Stirling-PDF v3.6.3 release (https://github.com/Stirling-Tools/Stirling-PDF/releases/tag/v3.6.3).
+  - A smaller release this time, mostly improvements and fixes across the app!
+  - Shared signing has been brought up to date with the Sign with Certificate redesign from 3.6.0:
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (53 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:9003bcd1f0b22928d4e309f265ab22b7a6032c145942c89f2b8f1d235551c5e2` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+---
+
 ## [3.6.3] — 2026-12-29
 
 ### Automated Daily Build
