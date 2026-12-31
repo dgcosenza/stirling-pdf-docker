@@ -91,32 +91,23 @@ impl Argon2Gate {
         }
     }
 
+    /// Verifies credentials with constant-time case-insensitive matching against either
+    /// `expected_user` or `expected_email` (when at least one is configured) and constant-time
+    /// Argon2id execution using a dummy fallback hash on mismatch.
     pub async fn verify_credentials(
         &self,
         expected_user: Option<String>,
+        expected_email: Option<String>,
         expected_hash: String,
         candidate_user: String,
         mut candidate_password: String,
     ) -> Result<bool, VerifyBusyError> {
-        // Reserve a bounded waiter slot atomically to prevent unbounded queueing DoS.
-        let mut current = self.in_flight.load(Ordering::Acquire);
-        loop {
-            if current >= self.max_in_flight {
+        let guard = match self.try_enter_queue() {
+            Some(g) => g,
+            None => {
                 candidate_password.zeroize();
                 return Err(VerifyBusyError::Busy);
             }
-            match self.in_flight.compare_exchange_weak(
-                current,
-                current + 1,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            ) {
-                Ok(_) => break,
-                Err(actual) => current = actual,
-            }
-        }
-        let guard = InFlightGuard {
-            counter: Arc::clone(&self.in_flight),
         };
 
         let permit = match tokio::time::timeout(
@@ -136,12 +127,21 @@ impl Argon2Gate {
             let _guard = guard;
             let _permit = permit;
 
-            let trimmed_user = candidate_user.trim();
-            let user_match = match expected_user.as_deref() {
-                Some(expected) => {
-                    trimmed_user.len() <= 128 && constant_time_eq_str(expected, trimmed_user)
-                }
-                None => true,
+            let trimmed_lower = candidate_user.trim().to_ascii_lowercase();
+            let user_match = if expected_user.is_none() && expected_email.is_none() {
+                true
+            } else if trimmed_lower.is_empty() || trimmed_lower.len() > 254 {
+                false
+            } else {
+                let u_ok = expected_user
+                    .as_deref()
+                    .map(|u| constant_time_eq_str(&u.to_ascii_lowercase(), &trimmed_lower))
+                    .unwrap_or(false);
+                let e_ok = expected_email
+                    .as_deref()
+                    .map(|e| constant_time_eq_str(&e.to_ascii_lowercase(), &trimmed_lower))
+                    .unwrap_or(false);
+                u_ok | e_ok
             };
 
             let pw_valid_len =
@@ -161,6 +161,37 @@ impl Argon2Gate {
         .map_err(|_| VerifyBusyError::Busy)?;
 
         Ok(result)
+    }
+
+    pub async fn verify_password_only(
+        &self,
+        expected_hash: String,
+        candidate_password: String,
+    ) -> Result<bool, VerifyBusyError> {
+        self.verify_credentials(None, None, expected_hash, String::new(), candidate_password)
+            .await
+    }
+
+    fn try_enter_queue(&self) -> Option<InFlightGuard> {
+        let mut current = self.in_flight.load(Ordering::Acquire);
+        loop {
+            if current >= self.max_in_flight {
+                return None;
+            }
+            match self.in_flight.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => {
+                    return Some(InFlightGuard {
+                        counter: Arc::clone(&self.in_flight),
+                    });
+                }
+                Err(actual) => current = actual,
+            }
+        }
     }
 }
 
@@ -188,6 +219,16 @@ pub fn generate_session_secret() -> String {
     let mut bytes = [0u8; 32];
     OsRng.fill_bytes(&mut bytes);
     hex::encode(bytes)
+}
+
+pub fn generate_random_token_hex() -> String {
+    let mut bytes = [0u8; 32];
+    OsRng.fill_bytes(&mut bytes);
+    hex::encode(bytes)
+}
+
+pub fn sha256_hex(input: &str) -> String {
+    hex::encode(Sha256::digest(input.as_bytes()))
 }
 
 pub fn is_valid_jti(jti: &str) -> bool {

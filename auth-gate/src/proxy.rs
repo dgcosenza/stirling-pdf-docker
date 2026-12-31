@@ -1,4 +1,7 @@
-use crate::config::{GateConfig, PLAIN_COOKIE_NAME, SECURE_COOKIE_NAME};
+use crate::config::{
+    GateConfig, PLAIN_COOKIE_NAME, PLAIN_MFA_COOKIE_NAME, SECURE_COOKIE_NAME,
+    SECURE_MFA_COOKIE_NAME,
+};
 use axum::body::Body;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Request, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
@@ -21,8 +24,8 @@ pub fn build_proxy_client() -> ProxyClient {
         .build(connector)
 }
 
-/// Strips both `__Host-stirling_session` and `stirling_session` from `Cookie` headers so the
-/// upstream Stirling-PDF backend never receives our authentication gate cookie.
+/// Strips session and pending-MFA gate cookies from `Cookie` headers so the
+/// upstream Stirling-PDF backend never receives our authentication gate cookies.
 pub fn strip_gate_cookies(headers: &mut HeaderMap) {
     let mut preserved: Vec<String> = Vec::new();
     for hv in headers.get_all(header::COOKIE) {
@@ -38,7 +41,11 @@ pub fn strip_gate_cookies(headers: &mut HeaderMap) {
                 .split_once('=')
                 .map(|(n, _)| n.trim())
                 .unwrap_or(trimmed);
-            if name == SECURE_COOKIE_NAME || name == PLAIN_COOKIE_NAME {
+            if name == SECURE_COOKIE_NAME
+                || name == PLAIN_COOKIE_NAME
+                || name == SECURE_MFA_COOKIE_NAME
+                || name == PLAIN_MFA_COOKIE_NAME
+            {
                 continue;
             }
             preserved.push(trimmed.to_string());

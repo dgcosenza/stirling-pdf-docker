@@ -1,108 +1,146 @@
 use crate::crypto::{DURATION_1D_SECS, DURATION_7D_SECS, DURATION_14D_SECS, DURATION_30D_SECS};
 use axum::http::{HeaderMap, HeaderValue, header};
-use base64::{Engine as _, engine::general_purpose::STANDARD};
 use sha2::{Digest, Sha256};
 
 const LOGIN_HTML_TEMPLATE: &str = include_str!("../assets/login.html");
 const LOGOUT_HTML_TEMPLATE: &str = include_str!("../assets/logout.html");
-const LOGIN_CSS_RAW: &str = include_str!("../assets/login.css");
+const SECURITY_HTML_TEMPLATE: &str = include_str!("../assets/security.html");
+pub const LOGIN_CSS: &str = include_str!("../assets/login.css");
+pub const THEME_JS: &str = include_str!("../assets/theme.js");
+pub const WEBAUTHN_JS: &str = include_str!("../assets/webauthn.js");
 pub const LOGIN_JS: &str = include_str!("../assets/login.js");
+pub const SECURITY_JS: &str = include_str!("../assets/security.js");
 pub const FAVICON_SVG: &str = include_str!("../assets/favicon.svg");
 
-const USERNAME_FIELD_HTML: &str = r#"<div class="field">
-            <label class="field-label" for="username">Username</label>
-            <div class="input-wrap">
-              <span class="input-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
-                </svg>
-              </span>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                class="field-input"
-                autocomplete="username"
-                autocapitalize="none"
-                autocorrect="off"
-                spellcheck="false"
-                maxlength="128"
-                required
-                placeholder="Enter your username"
-              >
-            </div>
-          </div>"#;
+const STRICT_PAGE_CSP: &str = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'self'; style-src-attr 'none'; script-src 'self'; script-src-attr 'none'; font-src 'self'; connect-src 'self'; frame-src 'none'";
+
+const USERNAME_FIELD_HTML: &str = r#"<div class="mc-field">
+              <label class="mc-label" for="username">Username or Email</label>
+              <div class="mc-input-wrap">
+                <span class="mc-input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  class="mc-input"
+                  autocomplete="username webauthn"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  aria-describedby="mc-login-heading"
+                  maxlength="254"
+                  required
+                  autofocus
+                  placeholder="Enter username or email"
+                >
+              </div>
+            </div>"#;
 
 #[derive(Debug, Clone)]
 pub struct UiAssets {
-    pub minified_css: String,
-    pub login_csp: HeaderValue,
+    pub asset_ver: String,
+    pub page_csp: HeaderValue,
 }
 
 impl UiAssets {
     pub fn build() -> Self {
-        let minified_css = minify_css(LOGIN_CSS_RAW);
-        let css_hash = STANDARD.encode(Sha256::digest(minified_css.as_bytes()));
-        let csp = format!(
-            "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'sha256-{css_hash}'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'"
-        );
+        let mut hasher = Sha256::new();
+        for blob in [
+            LOGIN_CSS,
+            THEME_JS,
+            WEBAUTHN_JS,
+            LOGIN_JS,
+            SECURITY_JS,
+            FAVICON_SVG,
+        ] {
+            hasher.update(blob.as_bytes());
+        }
+        let digest = hex::encode(hasher.finalize());
+        let asset_ver = digest[..10].to_string();
         Self {
-            minified_css,
-            login_csp: HeaderValue::from_str(&csp).expect("valid CSP header"),
+            asset_ver,
+            page_csp: HeaderValue::from_static(STRICT_PAGE_CSP),
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn render_login_html(
         &self,
-        username_required: bool,
+        identifier_required: bool,
         default_duration_secs: i64,
         next_path: &str,
         alert_type: Option<&str>,
         alert_message: Option<&str>,
+        initial_mfa: bool,
+        mfa_passkey_count: i64,
     ) -> String {
-        let subtitle = if username_required {
-            "Sign in with your username and password to open your private PDF tools."
+        let subtitle = if identifier_required {
+            "Sign in with your username, email, or passkey to unlock Stirling-PDF."
         } else {
-            "Enter your workspace password to open your private PDF tools."
+            "Enter your workspace password or use a registered passkey to unlock Stirling-PDF."
         };
-        let username_block = if username_required {
+        let username_block = if identifier_required {
             USERNAME_FIELD_HTML
         } else {
             ""
         };
+        let pw_autofocus = if identifier_required {
+            ""
+        } else {
+            " autofocus"
+        };
         let banner = match (alert_type, alert_message) {
             (Some(kind), Some(text)) => {
                 let (cls, role) = if kind == "success" {
-                    ("alert alert-success", "status")
+                    ("mc-alert mc-alert-success", "status")
                 } else {
-                    ("alert alert-error", "alert")
+                    ("mc-alert mc-alert-error", "alert")
                 };
                 format!(
                     "<div id=\"login-alert\" class=\"{cls}\" role=\"{role}\" aria-live=\"assertive\"><span class=\"alert-text\">{}</span></div>",
                     html_escape(text)
                 )
             }
-            _ => "<div id=\"login-alert\" class=\"alert\" role=\"alert\" aria-live=\"assertive\" hidden><span class=\"alert-text\"></span></div>".to_string(),
+            _ => "<div id=\"login-alert\" class=\"mc-alert\" role=\"alert\" aria-live=\"assertive\" hidden><span class=\"alert-text\"></span></div>".to_string(),
         };
 
         let duration_options = build_duration_options(default_duration_secs);
+        let initial_mfa_attr = if initial_mfa { "1" } else { "0" };
+        let credentials_hidden = if initial_mfa { " hidden" } else { "" };
+        let mfa_hidden = if initial_mfa { "" } else { " hidden" };
 
         LOGIN_HTML_TEMPLATE
-            .replace("<!--INLINE_CSS-->", &self.minified_css)
+            .replace("<!--ASSET_VER-->", &self.asset_ver)
             .replace("<!--SUBTITLE_TEXT-->", subtitle)
             .replace("<!--ALERT_BANNER-->", &banner)
             .replace("<!--NEXT_VALUE-->", &html_escape(next_path))
             .replace("<!--USERNAME_FIELD-->", username_block)
+            .replace("<!--PASSWORD_AUTOFOCUS-->", pw_autofocus)
             .replace("<!--DURATION_OPTIONS-->", &duration_options)
+            .replace("<!--INITIAL_MFA-->", initial_mfa_attr)
+            .replace("<!--MFA_PASSKEY_COUNT-->", &mfa_passkey_count.to_string())
+            .replace("<!--CREDENTIALS_HIDDEN-->", credentials_hidden)
+            .replace("<!--MFA_HIDDEN-->", mfa_hidden)
     }
 
     pub fn render_logout_html(&self) -> String {
-        LOGOUT_HTML_TEMPLATE.replace("<!--INLINE_CSS-->", &self.minified_css)
+        LOGOUT_HTML_TEMPLATE.replace("<!--ASSET_VER-->", &self.asset_ver)
+    }
+
+    pub fn render_security_html(&self, account_label: &str) -> String {
+        SECURITY_HTML_TEMPLATE
+            .replace("<!--ASSET_VER-->", &self.asset_ver)
+            .replace("<!--ACCOUNT_LABEL-->", &html_escape(account_label))
     }
 
     pub fn apply_page_security_headers(&self, headers: &mut HeaderMap) {
-        headers.insert(header::CONTENT_SECURITY_POLICY, self.login_csp.clone());
+        headers.insert(header::CONTENT_SECURITY_POLICY, self.page_csp.clone());
         headers.insert(
             header::X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
@@ -152,31 +190,4 @@ pub fn html_escape(input: &str) -> String {
         }
     }
     out
-}
-
-fn minify_css(css: &str) -> String {
-    let mut out = String::with_capacity(css.len());
-    let mut prev_space = false;
-    for line in css.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        for ch in trimmed.chars() {
-            if ch.is_whitespace() {
-                if !prev_space {
-                    out.push(' ');
-                    prev_space = true;
-                }
-            } else {
-                out.push(ch);
-                prev_space = false;
-            }
-        }
-        if !prev_space {
-            out.push(' ');
-            prev_space = true;
-        }
-    }
-    out.trim().to_string()
 }

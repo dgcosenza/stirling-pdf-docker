@@ -3,63 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#060913">
   <title>Sign out - Stirling-PDF</title>
   <meta name="description" content="Sign out and revoke the active Stirling-PDF session.">
-  <meta name="theme-color" content="#0b1020">
-  <link rel="icon" type="image/svg+xml" href="/auth/assets/favicon.svg">
-  <style><!--INLINE_CSS--></style>
+  <link rel="icon" type="image/svg+xml" href="/auth/assets/favicon.svg?v=<!--ASSET_VER-->">
+  <script src="/auth/assets/theme.js?v=<!--ASSET_VER-->"></script>
+  <link rel="stylesheet" href="/auth/assets/login.css?v=<!--ASSET_VER-->">
 </head>
 <body>
-  <div class="page">
-    <main class="auth-wrap" aria-labelledby="logout-heading">
-      <div class="env-pill" role="status" aria-label="Active session">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="env-tag">Stirling-PDF</span>
-        <span class="env-sep" aria-hidden="true">&middot;</span>
-        <span>Session Management</span>
-      </div>
+  <div class="mc-canvas">
+    <div class="mc-grid-bg" aria-hidden="true"></div>
+    <div class="mc-orb mc-orb-cyan" aria-hidden="true"></div>
+    <div class="mc-orb mc-orb-indigo" aria-hidden="true"></div>
 
-      <section class="login-card">
-        <header class="card-header">
-          <div class="logo-halo" aria-hidden="true">
-            <div class="brand-mark">
-              <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 7h15l9 9v23a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Z" fill="#121a2f" stroke="#93c5fd" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M27 7v9h9" stroke="#93c5fd" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M15 25h14M15 32h9" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
-                <circle cx="34" cy="34" r="8" fill="#0b1020" stroke="#60a5fa" stroke-width="2.2"/>
-                <path d="m30.8 34 2.2 2.2 4.2-4.4" stroke="#93c5fd" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <header class="mc-topbar">
+      <button id="mc-theme-toggle" type="button" class="mc-theme-btn">
+        <span class="mc-theme-option mc-theme-to-light">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span>Light</span>
+          <span class="sr-only">Switch to light theme</span>
+        </span>
+        <span class="mc-theme-option mc-theme-to-dark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span>Dark</span>
+          <span class="sr-only">Switch to dark theme</span>
+        </span>
+      </button>
+    </header>
+
+    <main class="mc-main">
+      <div class="mc-brand">
+        <div class="mc-emblem-wrap" aria-hidden="true">
+          <div class="mc-emblem-frame">
+            <div class="mc-emblem-inner">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
               </svg>
             </div>
           </div>
-          <p class="brand-kicker">Document Workspace</p>
-          <h1 id="logout-heading" class="brand-title">Sign out</h1>
-          <p class="brand-subtitle">
-            End your current session and revoke your authentication token on this browser.
-          </p>
-        </header>
+          <span class="mc-emblem-dot">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+            </svg>
+          </span>
+        </div>
 
-        <form class="login-form" method="post" action="/auth/logout">
-          <button type="submit" class="submit-btn">
-            <span class="submit-label">Sign out now</span>
-          </button>
+        <h1 class="mc-title">Stirling-PDF</h1>
+        <p class="mc-tagline">Session &amp; Account Management</p>
+      </div>
+
+      <section class="mc-card" aria-labelledby="logout-heading">
+        <div class="mc-card-head">
+          <div>
+            <h2 id="logout-heading" class="mc-card-heading">Sign out</h2>
+            <p class="mc-card-sub">End your current session and revoke your authentication token in SQLite.</p>
+          </div>
+          <div class="mc-icon-tile" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </div>
+        </div>
+
+        <form class="mc-form" method="post" action="/auth/logout">
+          <button type="submit" class="mc-btn-primary">Sign out now</button>
         </form>
-        <a class="secondary-link" href="/">Return to Stirling-PDF</a>
 
-        <div class="card-security" aria-label="Session revocation details">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-          <span>Persistent SQLite Token Revocation</span>
+        <div class="mc-logout-actions">
+          <a class="mc-btn-outline" href="/auth/security">Account Security (Passkeys &amp; 2FA)</a>
+          <a class="mc-btn-ghost" href="/">Return to Stirling-PDF</a>
         </div>
       </section>
-    </main>
 
-    <footer class="footer">
-      <div><strong>Stirling-PDF Open-Source Core</strong></div>
-      <div>Built-in Argon2id Authentication Gate</div>
-    </footer>
+      <p class="mc-footer">Persistent SQLite WAL Revocation | Stirling-PDF Auth Gate</p>
+    </main>
   </div>
 </body>
 </html>

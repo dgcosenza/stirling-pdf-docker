@@ -14,11 +14,14 @@ use zeroize::Zeroize;
 
 pub const SECURE_COOKIE_NAME: &str = "__Host-stirling_session";
 pub const PLAIN_COOKIE_NAME: &str = "stirling_session";
+pub const SECURE_MFA_COOKIE_NAME: &str = "__Host-stirling_mfa";
+pub const PLAIN_MFA_COOKIE_NAME: &str = "stirling_mfa";
 
 pub const DEFAULT_LISTEN_ADDR: &str = "0.0.0.0:8080";
 pub const DEFAULT_UPSTREAM_URL: &str = "http://127.0.0.1:8081";
 pub const DEFAULT_CONFIGS_DIR: &str = "/configs";
 pub const DEFAULT_FALLBACK_DB: &str = "/tmp/stirling-auth-state.sqlite";
+pub const DEFAULT_WEBAUTHN_RP_NAME: &str = "Stirling-PDF";
 pub const DEFAULT_ARGON2_MAX_CONCURRENCY: usize = 2;
 pub const DEFAULT_ARGON2_MAX_WAITERS: usize = 16;
 pub const DEFAULT_RATE_LIMIT_MAX: i64 = 10;
@@ -29,6 +32,7 @@ pub struct GateConfig {
     pub listen_addr: SocketAddr,
     pub upstream_url: Url,
     pub username: Option<String>,
+    pub user_email: Option<String>,
     pub password_hash: String,
     pub session_secret: String,
     pub state_db_path: PathBuf,
@@ -39,6 +43,9 @@ pub struct GateConfig {
     pub argon2_max_waiters: usize,
     pub rate_limit_max: i64,
     pub rate_limit_window_secs: i64,
+    pub webauthn_rp_id: Option<String>,
+    pub webauthn_origin: Option<String>,
+    pub webauthn_rp_name: String,
 }
 
 pub fn parse_env_bool(raw: &str) -> bool {
@@ -58,9 +65,51 @@ pub fn parse_allowed_duration(raw: &str) -> Option<i64> {
 pub fn resolve_duration_secs(raw: Option<&str>, default_secs: i64) -> i64 {
     let safe_default = match default_secs {
         DURATION_1D_SECS | DURATION_7D_SECS | DURATION_14D_SECS | DURATION_30D_SECS => default_secs,
-        _ => DURATION_14D_SECS,
+        _ => DURATION_7D_SECS,
     };
     raw.and_then(parse_allowed_duration).unwrap_or(safe_default)
+}
+
+pub fn normalize_optional_email(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty() || trimmed.len() > 254 || trimmed.bytes().any(|b| b <= 0x20 || b == 0x7f)
+    {
+        return None;
+    }
+    let (local, domain) = trimmed.split_once('@')?;
+    if local.is_empty()
+        || local.len() > 64
+        || domain.is_empty()
+        || domain.contains('@')
+        || !domain.contains('.')
+        || domain.starts_with('.')
+        || domain.ends_with('.')
+        || domain.contains("..")
+    {
+        return None;
+    }
+    Some(trimmed)
+}
+
+pub fn normalize_rp_id(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty()
+        || trimmed.len() > 253
+        || trimmed.contains('/')
+        || trimmed.contains(':')
+        || trimmed.contains('@')
+        || trimmed.contains('\\')
+        || trimmed.starts_with('.')
+        || trimmed.ends_with('.')
+        || trimmed.contains("..")
+        || trimmed.bytes().any(|b| b <= 0x20 || b == 0x7f)
+    {
+        return None;
+    }
+    if trimmed.parse::<IpAddr>().is_ok() {
+        return None;
+    }
+    Some(trimmed)
 }
 
 fn env_non_empty(key: &str) -> Option<String> {
@@ -216,6 +265,52 @@ fn resolve_password_hash() -> Result<String, String> {
     )
 }
 
+fn resolve_optional_email() -> Result<Option<String>, String> {
+    let raw = match read_env_or_file("AUTH_USER_EMAIL_FILE", "AUTH_USER_EMAIL", true)? {
+        Some(v) => Some(v),
+        None => read_env_or_file("STIRLING_AUTH_EMAIL_FILE", "STIRLING_AUTH_EMAIL", true)?,
+    };
+    match raw {
+        Some(val) => match normalize_optional_email(&val) {
+            Some(norm) => Ok(Some(norm)),
+            None => Err(format!(
+                "invalid email configured in AUTH_USER_EMAIL / STIRLING_AUTH_EMAIL: '{val}'"
+            )),
+        },
+        None => Ok(None),
+    }
+}
+
+fn resolve_webauthn_rp_id() -> Result<Option<String>, String> {
+    let raw = env_non_empty("AUTH_WEBAUTHN_RP_ID").or_else(|| env_non_empty("STIRLING_AUTH_RP_ID"));
+    match raw {
+        Some(val) => match normalize_rp_id(&val) {
+            Some(norm) => Ok(Some(norm)),
+            None => Err(format!(
+                "invalid AUTH_WEBAUTHN_RP_ID / STIRLING_AUTH_RP_ID '{val}'"
+            )),
+        },
+        None => Ok(None),
+    }
+}
+
+fn resolve_webauthn_origin() -> Result<Option<String>, String> {
+    let raw =
+        env_non_empty("AUTH_WEBAUTHN_ORIGIN").or_else(|| env_non_empty("STIRLING_AUTH_ORIGIN"));
+    match raw {
+        Some(val) => {
+            let parsed = Url::parse(&val)
+                .map_err(|e| format!("invalid AUTH_WEBAUTHN_ORIGIN '{val}': {e}"))?;
+            let scheme = parsed.scheme();
+            if (scheme != "https" && scheme != "http") || parsed.host_str().is_none() {
+                return Err("AUTH_WEBAUTHN_ORIGIN must be an http:// or https:// URL".to_string());
+            }
+            Ok(Some(parsed.origin().ascii_serialization()))
+        }
+        None => Ok(None),
+    }
+}
+
 impl GateConfig {
     pub fn from_env() -> Result<Self, String> {
         let listen_raw = env_non_empty("LISTEN_ADDR").unwrap_or_else(|| {
@@ -244,6 +339,7 @@ impl GateConfig {
             return Err("USERNAME must not exceed 128 bytes".to_string());
         }
 
+        let user_email = resolve_optional_email()?;
         let password_hash = resolve_password_hash()?;
         let session_secret = resolve_session_secret()?;
         let state_db_path = resolve_state_db_path();
@@ -254,7 +350,7 @@ impl GateConfig {
 
         let default_duration_secs = env_non_empty("AUTH_DEFAULT_DURATION")
             .and_then(|v| parse_allowed_duration(&v))
-            .unwrap_or(DURATION_14D_SECS);
+            .unwrap_or(DURATION_7D_SECS);
 
         let argon2_max_concurrency = env_non_empty("ARGON2_MAX_CONCURRENCY")
             .and_then(|v| v.parse::<usize>().ok())
@@ -276,10 +372,18 @@ impl GateConfig {
             .unwrap_or(DEFAULT_RATE_LIMIT_WINDOW_SECS)
             .clamp(10, 86_400);
 
+        let webauthn_rp_id = resolve_webauthn_rp_id()?;
+        let webauthn_origin = resolve_webauthn_origin()?;
+        let webauthn_rp_name = env_non_empty("AUTH_WEBAUTHN_RP_NAME")
+            .map(|s| s.chars().take(64).collect::<String>())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| DEFAULT_WEBAUTHN_RP_NAME.to_string());
+
         Ok(Self {
             listen_addr,
             upstream_url,
             username,
+            user_email,
             password_hash,
             session_secret,
             state_db_path,
@@ -290,6 +394,9 @@ impl GateConfig {
             argon2_max_waiters,
             rate_limit_max,
             rate_limit_window_secs,
+            webauthn_rp_id,
+            webauthn_origin,
+            webauthn_rp_name,
         })
     }
 
@@ -316,33 +423,23 @@ impl GateConfig {
         }
     }
 
+    pub fn active_mfa_cookie_name(&self, headers: &HeaderMap) -> &'static str {
+        if self.is_https(headers) {
+            SECURE_MFA_COOKIE_NAME
+        } else {
+            PLAIN_MFA_COOKIE_NAME
+        }
+    }
+
     /// Extracts the active session cookie value. Rejects duplicate cookie names to prevent
     /// cookie-tossing / smuggling attacks.
     pub fn extract_session_cookie(&self, headers: &HeaderMap) -> Option<String> {
-        let target = self.active_cookie_name(headers);
-        let mut found: Option<String> = None;
-        for hv in headers.get_all(header::COOKIE) {
-            let Ok(raw) = hv.to_str() else {
-                continue;
-            };
-            for pair in raw.split(';') {
-                let trimmed = pair.trim();
-                let Some((name, val)) = trimmed.split_once('=') else {
-                    continue;
-                };
-                if name.trim() == target {
-                    if found.is_some() {
-                        return None;
-                    }
-                    let v = val.trim();
-                    if v.is_empty() {
-                        return None;
-                    }
-                    found = Some(v.to_string());
-                }
-            }
-        }
-        found
+        extract_cookie_by_name(headers, self.active_cookie_name(headers))
+    }
+
+    /// Extracts the active pending-MFA cookie value. Rejects duplicate cookie names.
+    pub fn extract_mfa_cookie(&self, headers: &HeaderMap) -> Option<String> {
+        extract_cookie_by_name(headers, self.active_mfa_cookie_name(headers))
     }
 
     /// Resolves client IP, honoring `CF-Connecting-IP` / `X-Forwarded-For` / `X-Real-IP`
@@ -377,7 +474,24 @@ impl GateConfig {
         peer_ip
     }
 
-    /// Strict CSRF validation for `POST /auth/login` and `POST /auth/logout`.
+    /// Resolves the sanitized request host (`X-Forwarded-Host` when `TRUST_PROXY=true`, else `Host`).
+    pub fn resolve_request_host(&self, headers: &HeaderMap) -> Option<String> {
+        if self.trust_proxy
+            && let Some(raw) = headers
+                .get("x-forwarded-host")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.split(',').next())
+                .and_then(normalize_host_header)
+        {
+            return Some(raw);
+        }
+        headers
+            .get(header::HOST)
+            .and_then(|v| v.to_str().ok())
+            .and_then(normalize_host_header)
+    }
+
+    /// Strict CSRF validation for state-changing `/auth/*` POST endpoints.
     /// 1. Rejects any `Sec-Fetch-Site` other than `same-origin`.
     /// 2. Validates every present `Origin` and `Referer` against the request host
     ///    (`Host`, plus `X-Forwarded-Host` only when `TRUST_PROXY=true`).
@@ -463,7 +577,33 @@ impl GateConfig {
     }
 }
 
-fn normalize_host_header(raw: &str) -> Option<String> {
+fn extract_cookie_by_name(headers: &HeaderMap, target: &str) -> Option<String> {
+    let mut found: Option<String> = None;
+    for hv in headers.get_all(header::COOKIE) {
+        let Ok(raw) = hv.to_str() else {
+            continue;
+        };
+        for pair in raw.split(';') {
+            let trimmed = pair.trim();
+            let Some((name, val)) = trimmed.split_once('=') else {
+                continue;
+            };
+            if name.trim() == target {
+                if found.is_some() {
+                    return None;
+                }
+                let v = val.trim();
+                if v.is_empty() {
+                    return None;
+                }
+                found = Some(v.to_string());
+            }
+        }
+    }
+    found
+}
+
+pub fn normalize_host_header(raw: &str) -> Option<String> {
     let trimmed = raw.trim().to_ascii_lowercase();
     if trimmed.is_empty()
         || trimmed.len() > 253
@@ -514,6 +654,7 @@ pub fn rate_limit_key(ip: IpAddr) -> String {
 }
 
 /// Strictly validates the optional `next` redirect parameter to prevent open redirects and loops.
+/// Permits `/auth/security` so signed-out visitors can land back on security settings after sign-in.
 pub fn validate_next_path(raw: Option<&str>) -> String {
     let Some(val) = raw else {
         return "/".to_string();
@@ -540,6 +681,9 @@ pub fn validate_next_path(raw: Option<&str>) -> String {
     }
     let path = parsed.path();
     let lower = path.to_ascii_lowercase();
+    if lower == "/auth/security" {
+        return "/auth/security".to_string();
+    }
     if lower == "/auth/login" || lower == "/auth/logout" || lower.starts_with("/auth/") {
         return "/".to_string();
     }

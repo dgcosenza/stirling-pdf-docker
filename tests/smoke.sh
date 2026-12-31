@@ -173,6 +173,21 @@ if [ "${AUTHED_CODE}" != "200" ]; then
 fi
 echo "OK: Authenticated GET / -> 200"
 
+echo "Verifying Mission Control assets and authenticated /auth/security endpoints..."
+CSS_CODE="$(docker exec "${CONTAINER_AUTH}" curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/auth/assets/login.css)"
+if [ "${CSS_CODE}" != "200" ]; then
+    echo "ERROR: Expected HTTP 200 on /auth/assets/login.css, got ${CSS_CODE}"
+    exit 1
+fi
+SEC_CODE="$(docker exec "${CONTAINER_AUTH}" curl -s -b /tmp/smoke-cookies.txt -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/auth/security)"
+if [ "${SEC_CODE}" != "200" ]; then
+    echo "ERROR: Expected HTTP 200 on authenticated /auth/security, got ${SEC_CODE}"
+    exit 1
+fi
+SEC_STATE="$(docker exec "${CONTAINER_AUTH}" curl -fsS -b /tmp/smoke-cookies.txt http://127.0.0.1:8080/auth/security/state)"
+grep -q '"totp_enabled":false' <<< "${SEC_STATE}"
+echo "OK: /auth/assets/login.css, /auth/security, and /auth/security/state verified"
+
 echo "Verifying logout + restart-persistent SQLite WAL revocation..."
 SAVED_COOKIE="$(docker exec "${CONTAINER_AUTH}" awk '$6 == "stirling_session" { print $6 "=" $7 }' /tmp/smoke-cookies.txt)"
 test -n "${SAVED_COOKIE}"

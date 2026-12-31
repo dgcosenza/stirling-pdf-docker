@@ -111,7 +111,7 @@ This image bundles **`stirling-auth-gate`** (`/usr/local/bin/stirling-auth-gate`
 - **Zero overhead by default:** When `REQUIRE_LOGIN` is unset or `false`, `/scripts/entrypoint.sh` executes Stirling-PDF directly on `0.0.0.0:${SERVER_PORT:-8080}` with 100% backwards compatibility.
 - **Process isolation when enabled (`REQUIRE_LOGIN=true` or `1`):** Stirling-PDF Java is bound strictly to `127.0.0.1:8081` (unreachable outside the container, with credential env vars stripped from its environment) while `stirling-auth-gate` listens on `0.0.0.0:${SERVER_PORT:-8080}` and streams authenticated HTTP multipart uploads/downloads and WebSockets without full-body buffering.
 - **RFC 9106 Argon2id (`m=65536 KiB`, `t=4`, `p=1`):** Prefers zero-plaintext `PASSWORD_HASH_FILE` or `PASSWORD_HASH` (with backwards-compatible `PASSWORD_FILE` / `PASSWORD` hashed once on startup and zeroized in memory).
-- **Hardened controls:** Constant-time credential verification with anti-timing dummy Argon2id hash, bounded concurrency semaphore + waiter queue (`503` + `Retry-After: 2`), persistent SQLite WAL (`0600`) for IPv4 / IPv6 `/64` rate limiting (`10` attempts / `300s`) and restart-persistent session revocation (`POST /auth/logout`), strict CSRF (`Sec-Fetch-Site` + `Origin`/`Referer`), user-selectable session duration (`1d`, `7d`, `14d` default, `30d`), `__Host-stirling_session` HTTPS cookie (stripped before proxying upstream), and unauthenticated `/api/v1/info/status` healthcheck passthrough.
+- **Hardened controls:** Constant-time username or email alias verification with anti-timing dummy Argon2id hash, optional WebAuthn Passkeys (Conditional UI + Signal API), optional RFC 6238 2FA TOTP with local SVG QR codes and 8 single-use recovery codes (managed at `/auth/security`), bounded concurrency semaphore + waiter queue (`503` + `Retry-After: 2`), persistent SQLite WAL (`0600`) for IPv4 / IPv6 `/64` rate limiting (`10` attempts / `300s`) and restart-persistent session revocation (`POST /auth/logout`), strict CSRF (`Sec-Fetch-Site` + `Origin`/`Referer`), user-selectable session duration (`1d`, `7d` default, `14d`, `30d`), `__Host-stirling_session` HTTPS cookie (stripped before proxying upstream), strict CSP (`script-src 'self'; script-src-attr 'none'; style-src 'self'`), and unauthenticated `/api/v1/info/status` healthcheck passthrough.
 
 ### 1. Generate an Argon2id password hash (zero plaintext on disk)
 
@@ -162,7 +162,7 @@ secrets:
     file: ./secrets/password_hash
 ```
 
-To sign out from a browser, submit `POST /auth/logout` or open `/auth/logout` to revoke the session token in persistent SQLite WAL storage.
+To sign out from a browser, submit `POST /auth/logout` or open `/auth/logout` to revoke the session token in persistent SQLite WAL storage. Signed-in users can also open `/auth/security` to configure an optional login email alias, register or manage WebAuthn Passkeys, and enable or disable optional 2FA TOTP.
 
 ---
 
@@ -200,12 +200,14 @@ See [`docker-compose.example.yml`](https://github.com/dgcosenza/stirling-pdf-doc
 | `REQUIRE_LOGIN` | Enable built-in MIT Rust Argon2id login gate (`true` or `1`) | `false` |
 | `PASSWORD_HASH_FILE` / `PASSWORD_HASH` | RFC 9106 Argon2id PHC hash (takes priority; zero plaintext password) | unset |
 | `PASSWORD_FILE` / `PASSWORD` | Fallback plaintext password hashed once with Argon2id on startup | unset |
-| `USERNAME_FILE` / `USERNAME` | Optional username (when unset, gate runs in password-only mode) | unset |
+| `USERNAME_FILE` / `USERNAME` | Optional username (when unset, gate runs in password-only mode unless an email alias is set) | unset |
+| `AUTH_USER_EMAIL` / `STIRLING_AUTH_EMAIL` | Optional initial login email alias (also editable at `/auth/security`) | unset |
+| `AUTH_WEBAUTHN_RP_ID` / `STIRLING_AUTH_RP_ID` | Optional WebAuthn Relying Party ID override (derived dynamically from request host when unset) | auto |
 | `SESSION_SECRET_FILE` / `SESSION_SECRET` | HMAC-SHA256 signing secret (>= 32 chars); auto-persisted at `/configs/.auth-session-secret` (`0600`) if unset | auto |
 | `TRUST_PROXY` | Honor `CF-Connecting-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host` from a trusted reverse proxy (`true` or `1`) | `false` |
-| `AUTH_STATE_DB` | SQLite WAL database path for rate limits and revoked sessions (`0600`) | `/configs/auth-state.sqlite` |
+| `AUTH_STATE_DB` | SQLite WAL database path for rate limits, revoked sessions, passkeys, and optional 2FA (`0600`) | `/configs/auth-state.sqlite` |
 | `ARGON2_MAX_CONCURRENCY` | Maximum concurrent Argon2id verifications (`1..8`) | `2` |
-| `AUTH_DEFAULT_DURATION` | Default login dropdown duration (`1d`, `7d`, `14d`, `30d`) | `14d` |
+| `AUTH_DEFAULT_DURATION` | Default login dropdown duration (`1d`, `7d`, `14d`, `30d`) | `7d` |
 | `SYSTEM_DEFAULTLOCALE` | Default UI locale (e.g. `en-GB`, `en-US`) | unset |
 | `LANGUAGE` | Locale preference | unset |
 | `SPRINGDOC_APIDOCS_ENABLED` | Enable OpenAPI JSON docs endpoint | `true` (set `false` in production) |

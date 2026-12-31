@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#060913">
+  <title>Account Security - Stirling-PDF</title>
+  <meta name="description" content="Manage login email alias, WebAuthn Passkeys, and optional 2FA TOTP for Stirling-PDF.">
+  <link rel="icon" type="image/svg+xml" href="/auth/assets/favicon.svg?v=<!--ASSET_VER-->">
+  <script src="/auth/assets/theme.js?v=<!--ASSET_VER-->"></script>
+  <link rel="stylesheet" href="/auth/assets/login.css?v=<!--ASSET_VER-->">
+  <script src="/auth/assets/webauthn.js?v=<!--ASSET_VER-->" defer></script>
+  <script src="/auth/assets/security.js?v=<!--ASSET_VER-->" defer></script>
+</head>
+<body>
+  <div class="mc-canvas mc-canvas-top">
+    <div class="mc-grid-bg" aria-hidden="true"></div>
+    <div class="mc-orb mc-orb-cyan" aria-hidden="true"></div>
+    <div class="mc-orb mc-orb-indigo" aria-hidden="true"></div>
+
+    <header class="mc-topbar">
+      <button id="mc-theme-toggle" type="button" class="mc-theme-btn">
+        <span class="mc-theme-option mc-theme-to-light">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span>Light</span>
+          <span class="sr-only">Switch to light theme</span>
+        </span>
+        <span class="mc-theme-option mc-theme-to-dark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span>Dark</span>
+          <span class="sr-only">Switch to dark theme</span>
+        </span>
+      </button>
+    </header>
+
+    <main class="mc-main-wide">
+      <div class="mc-sec-header">
+        <div class="mc-sec-brand">
+          <div class="mc-emblem-sm" aria-hidden="true">
+            <div class="mc-emblem-sm-inner">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h1 class="mc-sec-title">Stirling-PDF Account Security</h1>
+            <p class="mc-card-sub">Signed in as <!--ACCOUNT_LABEL--></p>
+          </div>
+        </div>
+
+        <nav class="mc-sec-nav" aria-label="Workspace navigation">
+          <span id="sec-totp-badge" class="mc-pill mc-pill-neutral">2FA Optional</span>
+          <a class="mc-btn-outline mc-btn-sm mc-btn-auto" href="/">Return to Stirling-PDF</a>
+          <a class="mc-btn-outline mc-btn-sm mc-btn-auto" href="/auth/logout">Sign out</a>
+        </nav>
+      </div>
+
+      <section class="mc-card mc-card-lg" aria-labelledby="sec-card-heading">
+        <div class="mc-card-head">
+          <div>
+            <h2 id="sec-card-heading" class="mc-card-heading">Authentication &amp; Credentials</h2>
+            <p class="mc-card-sub">Configure an optional login email alias, WebAuthn Passkeys, and optional RFC 6238 2FA.</p>
+          </div>
+          <div class="mc-icon-tile" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+        </div>
+
+        <div id="sec-notice" class="mc-alert" role="status" aria-live="polite" hidden>
+          <span class="alert-text"></span>
+        </div>
+
+        <div class="mc-sec-grid">
+          <!-- 1. Email Login Alias -->
+          <div class="mc-subcard">
+            <div>
+              <h3 class="mc-subcard-title">
+                <svg class="mc-icon-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                Email Login Alias
+              </h3>
+              <p class="mc-subcard-hint">Optional email address accepted alongside your username on the sign-in screen. Leave blank to clear.</p>
+            </div>
+            <form id="email-form" class="mc-stack" novalidate>
+              <label class="sr-only" for="sec-email-input">Login email alias</label>
+              <input
+                id="sec-email-input"
+                type="email"
+                class="mc-input mc-input-plain mc-input-sm"
+                spellcheck="false"
+                autocapitalize="none"
+                maxlength="254"
+                placeholder="name@example.com"
+              >
+              <button id="sec-email-save" type="submit" class="mc-btn-primary mc-btn-sm">Save email alias</button>
+            </form>
+          </div>
+
+          <!-- 2. Passkeys (WebAuthn) -->
+          <div class="mc-subcard">
+            <div>
+              <h3 class="mc-subcard-title">
+                <svg class="mc-icon-violet" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+                  <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+                  <path d="M2 12a10 10 0 0 1 18-6"/>
+                  <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+                  <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+                </svg>
+                Passkeys (WebAuthn)
+              </h3>
+              <p class="mc-subcard-hint">Register Touch ID, Windows Hello, password managers, or FIDO2 security keys for passwordless sign-in.</p>
+            </div>
+
+            <p id="pk-empty" class="mc-empty">No passkeys registered yet.</p>
+            <ul id="pk-list" class="mc-pk-list" hidden></ul>
+
+            <div id="pk-add-panel" class="mc-stack" hidden>
+              <label class="sr-only" for="pk-name-input">New passkey label</label>
+              <input
+                id="pk-name-input"
+                type="text"
+                class="mc-input mc-input-plain mc-input-sm"
+                maxlength="80"
+                placeholder="Label (for example MacBook or YubiKey)"
+              >
+              <button id="pk-add-btn" type="button" class="mc-btn-primary mc-btn-violet mc-btn-sm">Add Passkey</button>
+            </div>
+
+            <p id="pk-unsupported" class="mc-subcard-hint" hidden>Passkeys require HTTPS on a domain name (or localhost) and a WebAuthn-capable browser.</p>
+          </div>
+
+          <!-- 3. Optional 2FA TOTP -->
+          <div class="mc-subcard">
+            <div>
+              <h3 class="mc-subcard-title">
+                <svg class="mc-icon-emerald" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                  <path d="M12 18h.01"/>
+                </svg>
+                Optional 2FA (TOTP)
+              </h3>
+              <p id="totp-hint" class="mc-subcard-hint">Optional second factor using any TOTP authenticator app.</p>
+            </div>
+
+            <button id="totp-start-btn" type="button" class="mc-btn-primary mc-btn-emerald mc-btn-sm" hidden>Set up 2FA</button>
+
+            <div id="totp-setup-panel" class="mc-stack" hidden>
+              <p class="mc-subcard-hint">Scan this local QR code in your authenticator app or copy the manual Base32 key, then enter the 6-digit code to activate.</p>
+              <div class="mc-qr-wrap">
+                <img id="totp-qr-img" class="mc-qr-img" alt="TOTP setup QR code" width="180" height="180" src="">
+              </div>
+              <div class="mc-inline-row">
+                <code id="totp-secret-text" class="mc-secret-code"></code>
+                <button id="totp-copy-secret" type="button" class="mc-btn-outline mc-btn-sm mc-btn-auto">Copy</button>
+              </div>
+              <form id="totp-confirm-form" class="mc-inline-row" novalidate>
+                <label class="sr-only" for="totp-confirm-code">6-digit authenticator code</label>
+                <input
+                  id="totp-confirm-code"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  class="mc-input mc-input-plain mc-input-sm mc-input-mono"
+                  maxlength="12"
+                  required
+                  placeholder="6-digit code"
+                >
+                <button id="totp-confirm-btn" type="submit" class="mc-btn-primary mc-btn-emerald mc-btn-sm mc-btn-auto">Confirm</button>
+              </form>
+            </div>
+
+            <div id="totp-recovery-panel" class="mc-recovery-box" hidden>
+              <div class="mc-recovery-head">
+                <span>Save these 8 single-use recovery codes</span>
+                <button id="totp-copy-recovery" type="button" class="mc-btn-outline mc-btn-sm mc-btn-auto">Copy all</button>
+              </div>
+              <div id="totp-recovery-grid" class="mc-recovery-grid"></div>
+            </div>
+
+            <form id="totp-disable-form" class="mc-stack mc-divider-top" hidden novalidate>
+              <p class="mc-subcard-hint">Enter your current password or a valid 6-digit TOTP code to disable 2FA.</p>
+              <label class="sr-only" for="totp-disable-pw">Current password</label>
+              <input
+                id="totp-disable-pw"
+                type="password"
+                autocomplete="current-password"
+                class="mc-input mc-input-plain mc-input-sm"
+                placeholder="Current password"
+              >
+              <label class="sr-only" for="totp-disable-code">Or 6-digit TOTP code</label>
+              <input
+                id="totp-disable-code"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                class="mc-input mc-input-plain mc-input-sm mc-input-mono"
+                placeholder="Or 6-digit TOTP code"
+              >
+              <button id="totp-disable-btn" type="submit" class="mc-btn-primary mc-btn-danger mc-btn-sm">Disable 2FA</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <p class="mc-footer">Stirling-PDF Open-Source Core | Local SVG QR + AES-256-GCM + WebAuthn</p>
+    </main>
+  </div>
+</body>
+</html>
