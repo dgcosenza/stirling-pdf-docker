@@ -25,8 +25,7 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
   - A smaller release this time, mostly improvements and fixes across the app!
   - Shared signing has been brought up to date with the Sign with Certificate redesign from 3.6.0:
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (54 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:9f30c1bb32f6795e3d91ef9d7e299fb5cff493c652f43066b03c7008bd7150f3` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/stirling-pdf@sha256:5a74b0f5335311e6235c51c4fe0767908f465a1dd13dc1764112d918fdadf8f5` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [3.6.3] — 2026-12-30
