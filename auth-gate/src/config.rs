@@ -22,6 +22,10 @@ pub const DEFAULT_UPSTREAM_URL: &str = "http://127.0.0.1:8081";
 pub const DEFAULT_CONFIGS_DIR: &str = "/configs";
 pub const DEFAULT_FALLBACK_DB: &str = "/tmp/stirling-auth-state.sqlite";
 pub const DEFAULT_WEBAUTHN_RP_NAME: &str = "Stirling-PDF";
+pub const DEFAULT_AUTH_TITLE: &str = "Stirling-PDF";
+pub const DEFAULT_AUTH_SUBTITLE: &str = "Self-Hosted PDF Toolkit";
+pub const MAX_AUTH_TITLE_CHARS: usize = 80;
+pub const MAX_AUTH_SUBTITLE_CHARS: usize = 120;
 pub const DEFAULT_ARGON2_MAX_CONCURRENCY: usize = 2;
 pub const DEFAULT_ARGON2_MAX_WAITERS: usize = 16;
 pub const DEFAULT_RATE_LIMIT_MAX: i64 = 10;
@@ -46,6 +50,8 @@ pub struct GateConfig {
     pub webauthn_rp_id: Option<String>,
     pub webauthn_origin: Option<String>,
     pub webauthn_rp_name: String,
+    pub auth_title: String,
+    pub auth_subtitle: String,
 }
 
 pub fn parse_env_bool(raw: &str) -> bool {
@@ -89,6 +95,23 @@ pub fn normalize_optional_email(raw: &str) -> Option<String> {
         return None;
     }
     Some(trimmed)
+}
+
+pub fn sanitize_branding_text(raw: &str, max_chars: usize) -> Option<String> {
+    let cleaned: String = raw
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect::<String>()
+        .trim()
+        .chars()
+        .take(max_chars)
+        .collect();
+    let final_trimmed = cleaned.trim().to_string();
+    if final_trimmed.is_empty() {
+        None
+    } else {
+        Some(final_trimmed)
+    }
 }
 
 pub fn normalize_rp_id(raw: &str) -> Option<String> {
@@ -372,12 +395,21 @@ impl GateConfig {
             .unwrap_or(DEFAULT_RATE_LIMIT_WINDOW_SECS)
             .clamp(10, 86_400);
 
+        let auth_title = env_non_empty("AUTH_TITLE")
+            .and_then(|v| sanitize_branding_text(&v, MAX_AUTH_TITLE_CHARS))
+            .unwrap_or_else(|| DEFAULT_AUTH_TITLE.to_string());
+        let auth_subtitle = env_non_empty("AUTH_SUBTITLE")
+            .and_then(|v| sanitize_branding_text(&v, MAX_AUTH_SUBTITLE_CHARS))
+            .unwrap_or_else(|| DEFAULT_AUTH_SUBTITLE.to_string());
+
         let webauthn_rp_id = resolve_webauthn_rp_id()?;
         let webauthn_origin = resolve_webauthn_origin()?;
         let webauthn_rp_name = env_non_empty("AUTH_WEBAUTHN_RP_NAME")
-            .map(|s| s.chars().take(64).collect::<String>())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| DEFAULT_WEBAUTHN_RP_NAME.to_string());
+            .and_then(|v| sanitize_branding_text(&v, 64))
+            .unwrap_or_else(|| {
+                sanitize_branding_text(&auth_title, 64)
+                    .unwrap_or_else(|| DEFAULT_WEBAUTHN_RP_NAME.to_string())
+            });
 
         Ok(Self {
             listen_addr,
@@ -397,6 +429,8 @@ impl GateConfig {
             webauthn_rp_id,
             webauthn_origin,
             webauthn_rp_name,
+            auth_title,
+            auth_subtitle,
         })
     }
 

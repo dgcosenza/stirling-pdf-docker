@@ -72,6 +72,8 @@ impl UiAssets {
     #[allow(clippy::too_many_arguments)]
     pub fn render_login_html(
         &self,
+        auth_title: &str,
+        auth_subtitle: &str,
         identifier_required: bool,
         default_duration_secs: i64,
         next_path: &str,
@@ -80,10 +82,10 @@ impl UiAssets {
         initial_mfa: bool,
         mfa_passkey_count: i64,
     ) -> String {
-        let subtitle = if identifier_required {
-            "Sign in with your username, email, or passkey to unlock Stirling-PDF."
+        let card_subtitle = if identifier_required {
+            "Sign in with your username, email, or passkey to continue."
         } else {
-            "Enter your workspace password or use a registered passkey to unlock Stirling-PDF."
+            "Enter your workspace password or use a registered passkey to continue."
         };
         let username_block = if identifier_required {
             USERNAME_FIELD_HTML
@@ -114,10 +116,14 @@ impl UiAssets {
         let initial_mfa_attr = if initial_mfa { "1" } else { "0" };
         let credentials_hidden = if initial_mfa { " hidden" } else { "" };
         let mfa_hidden = if initial_mfa { "" } else { " hidden" };
+        let escaped_title = html_escape(auth_title);
+        let escaped_subtitle = html_escape(auth_subtitle);
 
         LOGIN_HTML_TEMPLATE
             .replace("<!--ASSET_VER-->", &self.asset_ver)
-            .replace("<!--SUBTITLE_TEXT-->", subtitle)
+            .replace("<!--AUTH_TITLE-->", &escaped_title)
+            .replace("<!--AUTH_SUBTITLE-->", &escaped_subtitle)
+            .replace("<!--SUBTITLE_TEXT-->", card_subtitle)
             .replace("<!--ALERT_BANNER-->", &banner)
             .replace("<!--NEXT_VALUE-->", &html_escape(next_path))
             .replace("<!--USERNAME_FIELD-->", username_block)
@@ -129,13 +135,16 @@ impl UiAssets {
             .replace("<!--MFA_HIDDEN-->", mfa_hidden)
     }
 
-    pub fn render_logout_html(&self) -> String {
-        LOGOUT_HTML_TEMPLATE.replace("<!--ASSET_VER-->", &self.asset_ver)
+    pub fn render_logout_html(&self, auth_title: &str) -> String {
+        LOGOUT_HTML_TEMPLATE
+            .replace("<!--ASSET_VER-->", &self.asset_ver)
+            .replace("<!--AUTH_TITLE-->", &html_escape(auth_title))
     }
 
-    pub fn render_security_html(&self, account_label: &str) -> String {
+    pub fn render_security_html(&self, auth_title: &str, account_label: &str) -> String {
         SECURITY_HTML_TEMPLATE
             .replace("<!--ASSET_VER-->", &self.asset_ver)
+            .replace("<!--AUTH_TITLE-->", &html_escape(auth_title))
             .replace("<!--ACCOUNT_LABEL-->", &html_escape(account_label))
     }
 

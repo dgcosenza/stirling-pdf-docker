@@ -73,6 +73,8 @@ env \
   -u STIRLING_AUTH_RP_ID \
   -u AUTH_WEBAUTHN_ORIGIN \
   -u STIRLING_AUTH_ORIGIN \
+  -u AUTH_TITLE \
+  -u AUTH_SUBTITLE \
   SERVER_ADDRESS="127.0.0.1" \
   SERVER_PORT="${upstream_port}" \
   /scripts/init.sh "$@" &

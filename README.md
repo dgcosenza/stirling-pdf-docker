@@ -143,6 +143,9 @@ services:
       - USERNAME=admin
       - PASSWORD_HASH_FILE=/run/secrets/password_hash
       - TRUST_PROXY=true
+      # Optional custom login page branding:
+      # - AUTH_TITLE=My PDF Workspace
+      # - AUTH_SUBTITLE=Self-Hosted PDF Toolkit
       - SYSTEM_DEFAULTLOCALE=en-GB
       - SPRINGDOC_APIDOCS_ENABLED=false
       - SPRINGDOC_SWAGGERUI_ENABLED=false
@@ -202,6 +205,8 @@ See [`docker-compose.example.yml`](https://github.com/dgcosenza/stirling-pdf-doc
 | `PASSWORD_FILE` / `PASSWORD` | Fallback plaintext password hashed once with Argon2id on startup | unset |
 | `USERNAME_FILE` / `USERNAME` | Optional username (when unset, gate runs in password-only mode unless an email alias is set) | unset |
 | `AUTH_USER_EMAIL` / `STIRLING_AUTH_EMAIL` | Optional initial login email alias (also editable at `/auth/security`) | unset |
+| `AUTH_TITLE` | Custom title rendered on `/auth/login`, `/auth/logout`, and `/auth/security` (max 80 chars, HTML-escaped) | `Stirling-PDF` |
+| `AUTH_SUBTITLE` | Custom subtitle rendered below the title on `/auth/login` (max 120 chars, HTML-escaped) | `Self-Hosted PDF Toolkit` |
 | `AUTH_WEBAUTHN_RP_ID` / `STIRLING_AUTH_RP_ID` | Optional WebAuthn Relying Party ID override (derived dynamically from request host when unset) | auto |
 | `SESSION_SECRET_FILE` / `SESSION_SECRET` | HMAC-SHA256 signing secret (>= 32 chars); auto-persisted at `/configs/.auth-session-secret` (`0600`) if unset | auto |
 | `TRUST_PROXY` | Honor `CF-Connecting-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host` from a trusted reverse proxy (`true` or `1`) | `false` |

@@ -171,7 +171,21 @@ fn percent_encode_uri_component(input: &str) -> String {
 }
 
 pub fn build_otpauth_uri(account_label: &str, secret_base32: &str) -> String {
-    let issuer_enc = percent_encode_uri_component(TOTP_ISSUER);
+    build_otpauth_uri_with_issuer(TOTP_ISSUER, account_label, secret_base32)
+}
+
+pub fn build_otpauth_uri_with_issuer(
+    issuer: &str,
+    account_label: &str,
+    secret_base32: &str,
+) -> String {
+    let clean_issuer = issuer.trim();
+    let effective_issuer = if clean_issuer.is_empty() {
+        TOTP_ISSUER
+    } else {
+        clean_issuer
+    };
+    let issuer_enc = percent_encode_uri_component(effective_issuer);
     let account_enc = percent_encode_uri_component(account_label);
     format!(
         "otpauth://totp/{issuer_enc}:{account_enc}?secret={secret_base32}&issuer={issuer_enc}&algorithm=SHA1&digits=6&period={TOTP_PERIOD_SECS}"
@@ -419,7 +433,7 @@ pub fn extract_transports_json(cred: &Credential) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::DEFAULT_WEBAUTHN_RP_NAME;
+    use crate::config::{DEFAULT_AUTH_SUBTITLE, DEFAULT_AUTH_TITLE, DEFAULT_WEBAUTHN_RP_NAME};
     use crate::crypto::{DUMMY_ARGON2ID_HASH, DURATION_7D_SECS, generate_session_secret};
     use axum::http::{HeaderValue, header};
     use std::net::SocketAddr;
@@ -444,6 +458,8 @@ mod tests {
             webauthn_rp_id: rp_id.map(ToOwned::to_owned),
             webauthn_origin: None,
             webauthn_rp_name: DEFAULT_WEBAUTHN_RP_NAME.to_string(),
+            auth_title: DEFAULT_AUTH_TITLE.to_string(),
+            auth_subtitle: DEFAULT_AUTH_SUBTITLE.to_string(),
         }
     }
 

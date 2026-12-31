@@ -12,8 +12,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use stirling_auth_gate::config::{
-    DEFAULT_WEBAUTHN_RP_NAME, GateConfig, PLAIN_COOKIE_NAME, SECURE_COOKIE_NAME,
-    SECURE_MFA_COOKIE_NAME, normalize_optional_email, rate_limit_key, resolve_duration_secs,
+    DEFAULT_AUTH_SUBTITLE, DEFAULT_AUTH_TITLE, DEFAULT_WEBAUTHN_RP_NAME, GateConfig,
+    MAX_AUTH_TITLE_CHARS, PLAIN_COOKIE_NAME, SECURE_COOKIE_NAME, SECURE_MFA_COOKIE_NAME,
+    normalize_optional_email, rate_limit_key, resolve_duration_secs, sanitize_branding_text,
     validate_next_path,
 };
 use stirling_auth_gate::crypto::{
@@ -110,6 +111,8 @@ fn make_test_config(
         webauthn_rp_id: None,
         webauthn_origin: None,
         webauthn_rp_name: DEFAULT_WEBAUTHN_RP_NAME.to_string(),
+        auth_title: DEFAULT_AUTH_TITLE.to_string(),
+        auth_subtitle: DEFAULT_AUTH_SUBTITLE.to_string(),
     }
 }
 
@@ -1341,6 +1344,137 @@ async fn rate_limiting_enforced_and_ignores_spoofed_headers_when_trust_proxy_fal
         .unwrap();
     assert_eq!(res.status(), StatusCode::TOO_MANY_REQUESTS);
     assert!(res.headers().contains_key(header::RETRY_AFTER));
+
+    cleanup_db(&db_path);
+}
+
+#[tokio::test]
+async fn custom_auth_title_and_subtitle_render_escaped_without_xss() {
+    let long_input = format!("  {}\n\t{}  ", "A".repeat(60), "B".repeat(40));
+    let sanitized = sanitize_branding_text(&long_input, MAX_AUTH_TITLE_CHARS).unwrap();
+    assert_eq!(sanitized.chars().count(), MAX_AUTH_TITLE_CHARS);
+    assert!(!sanitized.contains('\n'));
+    assert!(!sanitized.contains('\t'));
+    assert_eq!(sanitize_branding_text("  \r\n\t ", 80), None);
+
+    let upstream = start_mock_upstream().await;
+    let db_path = temp_db_path("branding");
+    let secret = generate_session_secret();
+    let test_pw = "test-pass-brand-2026";
+    let hash = hash_password_argon2id(test_pw).unwrap();
+    let mut cfg = make_test_config(
+        upstream,
+        db_path.clone(),
+        Some("operator"),
+        None,
+        hash,
+        secret,
+        true,
+    );
+    cfg.auth_title = sanitize_branding_text(
+        "Acme <script>alert(1)</script> & \"Docs\"",
+        MAX_AUTH_TITLE_CHARS,
+    )
+    .unwrap();
+    cfg.auth_subtitle = sanitize_branding_text("Private <b>PDF</b> Workspace", 120).unwrap();
+
+    let state = Arc::new(AppState::from_config(cfg).unwrap());
+    let app = build_router(state);
+    let client_ip = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 44));
+
+    // Check /auth/login renders escaped AUTH_TITLE & AUTH_SUBTITLE with zero raw HTML injection
+    let login_res = app
+        .clone()
+        .oneshot(with_peer(
+            Request::builder()
+                .uri("/auth/login")
+                .header(header::HOST, "pdf.example.test")
+                .body(Body::empty())
+                .unwrap(),
+            client_ip,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(login_res.status(), StatusCode::OK);
+    let login_html = read_body_string(login_res).await;
+    let expected_escaped_title =
+        "Acme &lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;Docs&quot;";
+    assert!(login_html.contains(&format!(
+        "<title>Sign in - {expected_escaped_title}</title>"
+    )));
+    assert!(login_html.contains(&format!(
+        "<h1 class=\"mc-title\">{expected_escaped_title}</h1>"
+    )));
+    assert!(login_html.contains("Private &lt;b&gt;PDF&lt;/b&gt; Workspace"));
+    assert!(!login_html.contains("<script>alert(1)</script>"));
+    assert_no_forbidden_typography("custom login.html", &login_html);
+
+    // Sign in and check /auth/security & /auth/logout render escaped AUTH_TITLE too
+    let auth_res = app
+        .clone()
+        .oneshot(with_peer(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/auth/login")
+                .header(header::HOST, "pdf.example.test")
+                .header(header::ORIGIN, "https://pdf.example.test")
+                .header(header::ACCEPT, "application/json")
+                .header("x-forwarded-proto", "https")
+                .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                .body(Body::from(format!("username=operator&password={test_pw}")))
+                .unwrap(),
+            client_ip,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(auth_res.status(), StatusCode::OK);
+    let session_cookie = extract_cookie_pair(&auth_res, SECURE_COOKIE_NAME).unwrap();
+
+    let sec_res = app
+        .clone()
+        .oneshot(with_peer(
+            Request::builder()
+                .uri("/auth/security")
+                .header(header::HOST, "pdf.example.test")
+                .header("x-forwarded-proto", "https")
+                .header(header::COOKIE, session_cookie.clone())
+                .body(Body::empty())
+                .unwrap(),
+            client_ip,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(sec_res.status(), StatusCode::OK);
+    let sec_html = read_body_string(sec_res).await;
+    assert!(sec_html.contains(&format!(
+        "<title>Account Security - {expected_escaped_title}</title>"
+    )));
+    assert!(sec_html.contains(&format!(
+        "<h1 class=\"mc-sec-title\">{expected_escaped_title} Account Security</h1>"
+    )));
+    assert!(!sec_html.contains("<script>alert(1)</script>"));
+    assert_no_forbidden_typography("custom security.html", &sec_html);
+
+    let logout_res = app
+        .oneshot(with_peer(
+            Request::builder()
+                .uri("/auth/logout")
+                .header(header::HOST, "pdf.example.test")
+                .header("x-forwarded-proto", "https")
+                .header(header::COOKIE, session_cookie)
+                .body(Body::empty())
+                .unwrap(),
+            client_ip,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(logout_res.status(), StatusCode::OK);
+    let logout_html = read_body_string(logout_res).await;
+    assert!(logout_html.contains(&format!(
+        "<title>Sign out - {expected_escaped_title}</title>"
+    )));
+    assert!(!logout_html.contains("<script>alert(1)</script>"));
+    assert_no_forbidden_typography("custom logout.html", &logout_html);
 
     cleanup_db(&db_path);
 }

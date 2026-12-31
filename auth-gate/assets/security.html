@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#060913">
-  <title>Account Security - Stirling-PDF</title>
-  <meta name="description" content="Manage login email alias, WebAuthn Passkeys, and optional 2FA TOTP for Stirling-PDF.">
+  <title>Account Security - <!--AUTH_TITLE--></title>
+  <meta name="description" content="Manage login email alias, WebAuthn Passkeys, and optional 2FA TOTP.">
   <link rel="icon" type="image/svg+xml" href="/auth/assets/favicon.svg?v=<!--ASSET_VER-->">
   <script src="/auth/assets/theme.js?v=<!--ASSET_VER-->"></script>
   <link rel="stylesheet" href="/auth/assets/login.css?v=<!--ASSET_VER-->">
@@ -51,14 +51,14 @@
             </div>
           </div>
           <div>
-            <h1 class="mc-sec-title">Stirling-PDF Account Security</h1>
+            <h1 class="mc-sec-title"><!--AUTH_TITLE--> Account Security</h1>
             <p class="mc-card-sub">Signed in as <!--ACCOUNT_LABEL--></p>
           </div>
         </div>
 
         <nav class="mc-sec-nav" aria-label="Workspace navigation">
           <span id="sec-totp-badge" class="mc-pill mc-pill-neutral">2FA Optional</span>
-          <a class="mc-btn-outline mc-btn-sm mc-btn-auto" href="/">Return to Stirling-PDF</a>
+          <a class="mc-btn-outline mc-btn-sm mc-btn-auto" href="/">Return to <!--AUTH_TITLE--></a>
           <a class="mc-btn-outline mc-btn-sm mc-btn-auto" href="/auth/logout">Sign out</a>
         </nav>
       </div>
@@ -216,7 +216,7 @@
         </div>
       </section>
 
-      <p class="mc-footer">Stirling-PDF Open-Source Core | Local SVG QR + AES-256-GCM + WebAuthn</p>
+      <p class="mc-footer"><!--AUTH_TITLE--> | Local SVG QR + AES-256-GCM + WebAuthn</p>
     </main>
   </div>
 </body>

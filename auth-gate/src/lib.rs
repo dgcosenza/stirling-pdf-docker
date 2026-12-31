@@ -24,7 +24,7 @@ use crypto::{
 };
 use db::StateDb;
 use mfa::{
-    base64url_encode, build_otpauth_uri, build_webauthn_core, decrypt_totp_secret,
+    base64url_encode, build_otpauth_uri_with_issuer, build_webauthn_core, decrypt_totp_secret,
     encrypt_totp_secret, extract_aaguid, extract_transports_json, generate_qr_svg,
     generate_recovery_codes, generate_totp_secret_base32, hash_recovery_code, is_valid_base64url,
     passkey_user_id_b64url, sanitize_passkey_name, start_discoverable_auth_options,
@@ -381,6 +381,8 @@ fn render_login_page_response(
     let show_identifier = state.config.username.is_some() || profile_email.is_some();
 
     let html = state.ui.render_login_html(
+        &state.config.auth_title,
+        &state.config.auth_subtitle,
         show_identifier,
         state.config.default_duration_secs,
         next_path,
@@ -1396,7 +1398,7 @@ async fn handle_logout_page(State(state): State<Arc<AppState>>, headers: HeaderM
     let now = now_unix_secs();
     match verify_request_session(&state, &headers, now) {
         Ok(Some(_)) => {
-            let html = state.ui.render_logout_html();
+            let html = state.ui.render_logout_html(&state.config.auth_title);
             let mut res = (StatusCode::OK, html).into_response();
             add_no_store_headers(res.headers_mut());
             state.ui.apply_page_security_headers(res.headers_mut());
@@ -1491,7 +1493,9 @@ async fn handle_security_page(State(state): State<Arc<AppState>>, headers: Heade
         Ok(Some(_)) => {
             let email = state.db.get_profile().ok().and_then(|p| p.email);
             let label = active_account_label(&state, email.as_deref());
-            let html = state.ui.render_security_html(&label);
+            let html = state
+                .ui
+                .render_security_html(&state.config.auth_title, &label);
             let mut res = (StatusCode::OK, html).into_response();
             add_no_store_headers(res.headers_mut());
             state.ui.apply_page_security_headers(res.headers_mut());
@@ -1676,7 +1680,8 @@ async fn handle_security_totp_start(
         .filter(|e| !e.is_empty())
         .or(state.config.username.as_deref())
         .unwrap_or("stirling-pdf");
-    let otpauth_uri = build_otpauth_uri(account_label, &secret);
+    let otpauth_uri =
+        build_otpauth_uri_with_issuer(&state.config.auth_title, account_label, &secret);
     let Ok(qr_svg) = generate_qr_svg(&otpauth_uri) else {
         return json_response(
             StatusCode::INTERNAL_SERVER_ERROR,

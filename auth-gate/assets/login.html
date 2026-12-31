@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#060913">
-  <title>Sign in - Stirling-PDF</title>
-  <meta name="description" content="Sign in to access this private Stirling-PDF workspace with Argon2id, Passkeys, and optional 2FA.">
+  <title>Sign in - <!--AUTH_TITLE--></title>
+  <meta name="description" content="Sign in to access this private workspace with Argon2id, Passkeys, and optional 2FA.">
   <link rel="icon" type="image/svg+xml" href="/auth/assets/favicon.svg?v=<!--ASSET_VER-->">
   <script src="/auth/assets/theme.js?v=<!--ASSET_VER-->"></script>
   <link rel="stylesheet" href="/auth/assets/login.css?v=<!--ASSET_VER-->">
@@ -57,8 +57,8 @@
           </span>
         </div>
 
-        <h1 class="mc-title">Stirling-PDF</h1>
-        <p class="mc-tagline">Private Document Workspace &amp; PDF Toolkit</p>
+        <h1 class="mc-title"><!--AUTH_TITLE--></h1>
+        <p class="mc-tagline"><!--AUTH_SUBTITLE--></p>
 
         <div class="mc-pills" aria-label="Security features">
           <span class="mc-pill mc-pill-cyan">
@@ -180,7 +180,7 @@
                 <path d="m9 12 2 2 4-4"/>
               </svg>
               <span class="mc-spinner" aria-hidden="true" hidden></span>
-              <span class="btn-label">Sign in to Stirling-PDF</span>
+              <span class="btn-label">Sign in to <!--AUTH_TITLE--></span>
             </button>
 
             <div id="passkey-section" class="mc-passkey-section" hidden>
@@ -284,7 +284,7 @@
         </div>
       </section>
 
-      <p class="mc-footer">Stirling-PDF Open-Source Core | Argon2id + Passkey + Optional 2FA</p>
+      <p class="mc-footer"><!--AUTH_TITLE--> | Argon2id + Passkey + Optional 2FA</p>
     </main>
   </div>
 </body>
