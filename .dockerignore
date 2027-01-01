@@ -16,3 +16,4 @@ DOCKERHUB_SHORT_DESCRIPTION
 tests/
 auth-gate/target/
 .DS_Store
+auth-gate/fuzz/
